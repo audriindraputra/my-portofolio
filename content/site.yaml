@@ -1,0 +1,108 @@
+# Everything shown on the home page. Edit this file, refresh the browser — no code changes needed.
+# Do not add a phone number: this site is public.
+
+name: Muhammad Audri Indraputra
+role: Data Engineer
+location: Bekasi, Indonesia
+tagline: >-
+  I build the pipelines, warehouses and data models that turn enterprise data,
+  from SAP systems to real-time event streams, into analytics people can trust.
+
+summary:
+  - >-
+    Data Engineer with a mathematics background and four years of experience building
+    and optimizing enterprise data platforms. I design data warehouses, develop batch and
+    real-time ETL pipelines, and model complex business data, including SAP modules
+    (CO, MM, WM and SD).
+  - >-
+    I work across both sides of the data stack: enterprise BI with SSIS, SSAS and Power BI,
+    and modern tooling with Apache Airflow, BigQuery, Elasticsearch and Golang. What drives me
+    is enabling data-driven decisions in large-scale, business-critical environments.
+
+contact:
+  email: audri.rayi@gmail.com
+  linkedin: https://www.linkedin.com/in/muhammadaudri
+  github: https://github.com/audriindraputra
+
+focus:
+  - title: Enterprise data & BI
+    description: >-
+      Integrating SAP HANA and Excel sources into SQL Server, modelled as SSAS cubes
+      and delivered through Power BI dashboards.
+    tools: [SAP HANA, SSIS, SSAS, SQL Server, Power BI]
+  - title: Modern data pipelines
+    description: >-
+      Batch and event-driven pipelines orchestrated with Apache Airflow and Golang,
+      on PostgreSQL, BigQuery and Elasticsearch.
+    tools: [Apache Airflow, Python, Golang, BigQuery, Elasticsearch]
+  - title: Modelling & mathematics
+    description: >-
+      Dimensional modelling for fast, trustworthy analysis, grounded in a mathematics
+      degree focused on modelling dynamic systems.
+    tools: [Dimensional modelling, Statistics, dbt]
+
+experience:
+  - role: Data Engineer
+    company: Arya Noble (Holding)
+    note: Deployed to Genero & Erha Clinic
+    start: Apr 2025
+    end: Present
+    highlights:
+      - >-
+        Developed and maintained ETL pipelines using SSIS and Python to integrate SAP HANA data
+        from CO, MM, WM and SD modules, along with Excel-based sources, into SQL Server.
+      - >-
+        Designed and implemented dimensional models (fact and dimension tables) and deployed them
+        in SSAS, including cube relationships and measures for multidimensional analysis.
+      - >-
+        Built interactive Power BI dashboards for cost, inventory and sales insights, enabling
+        data-driven decision-making across business units.
+  - role: Data Engineer
+    company: Horego
+    note: Formerly Cashbac
+    start: Nov 2022
+    end: Mar 2025
+    highlights:
+      - >-
+        Designed and optimized database architectures, indexing strategies and query performance
+        across PostgreSQL, BigQuery and Elasticsearch, including monitoring and tuning.
+      - >-
+        Built and orchestrated batch and real-time ETL pipelines using Apache Airflow (Python) and
+        Golang, supporting both scheduled and event-driven workflows.
+      - >-
+        Developed advanced search logic with Elasticsearch Query DSL to improve retrieval accuracy
+        and performance.
+      - >-
+        Built internal data tools with Google Sheets and Apps Script, letting non-technical teams
+        trigger workflows and manipulate data safely.
+      - >-
+        Delivered structured reporting and tabular datasets to support operational and analytical
+        needs across teams.
+
+skills:
+  - group: Languages
+    items: [Python, SQL, Golang, JavaScript]
+  - group: Pipelines & orchestration
+    items: [Apache Airflow, SSIS, dbt, Apache Spark]
+  - group: Databases & warehouses
+    items: [PostgreSQL, SQL Server, BigQuery, Elasticsearch, SAP HANA]
+  - group: BI & modelling
+    items: [Power BI, SSAS, Dimensional modelling]
+  - group: Tooling
+    items: [Git, Docker, Google Apps Script]
+
+education:
+  - title: Bachelor's Degree in Mathematics
+    school: Padjadjaran University
+    start: Aug 2018
+    end: Aug 2022
+    detail: >-
+      Specialised in ordinary differential equations for dynamic-system modelling. Thesis:
+      “Model of Crime Spread with Policy Intervention During Economic Crisis”.
+  - title: Artificial Intelligence Mastery Program
+    school: Orbit Future Academy × Kampus Merdeka
+    start: Feb 2022
+    end: Jul 2022
+    detail: >-
+      Machine learning in computer vision, NLP and reinforcement learning. Team project: a
+      sign-language learning app built on a CNN multi-class classifier.

@@ -1,0 +1,44 @@
+from flask import Blueprint, Response, abort, render_template, url_for
+
+from .content import get_pages, published_projects, validate_project
+
+bp = Blueprint("site", __name__)
+
+
+@bp.route("/")
+def index():
+    return render_template("index.html")
+
+
+@bp.route("/projects/<slug>/")
+def project(slug):
+    page = get_pages().get_or_404(slug)
+    validate_project(page)
+    if page.meta.get("draft", False):
+        abort(404)
+    return render_template("project.html", page=page)
+
+
+# GitHub Pages serves /404.html for unknown paths, so it is frozen as a normal page.
+@bp.route("/404.html")
+def not_found_page():
+    return render_template("404.html")
+
+
+@bp.app_errorhandler(404)
+def not_found(error):
+    return render_template("404.html"), 404
+
+
+@bp.route("/sitemap.xml")
+def sitemap():
+    urls = [url_for("site.index", _external=True)]
+    urls += [
+        url_for("site.project", slug=page.path, _external=True) for page in published_projects()
+    ]
+    return Response(render_template("sitemap.xml", urls=urls), mimetype="application/xml")
+
+
+@bp.route("/robots.txt")
+def robots():
+    return Response(render_template("robots.txt"), mimetype="text/plain")

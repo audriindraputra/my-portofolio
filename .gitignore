@@ -218,3 +218,6 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Personal CV (contains private contact details) — never publish
+/CV_*.pdf

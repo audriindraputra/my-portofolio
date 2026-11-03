@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: {{ url_for('site.sitemap', _external=True) }}

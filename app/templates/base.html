@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  {% set page_title %}{% block title %}{{ site.name }} · {{ site.role }}{% endblock %}{% endset %}
+  {% set page_description %}{% block description %}{{ site.tagline }}{% endblock %}{% endset %}
+  <title>{{ page_title }}</title>
+  <meta name="description" content="{{ page_description }}">
+  {% block canonical %}
+  <link rel="canonical" href="{{ request.base_url }}">
+  <meta property="og:url" content="{{ request.base_url }}">
+  {% endblock %}
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="{{ site.name }}">
+  <meta property="og:title" content="{{ page_title }}">
+  <meta property="og:description" content="{{ page_description }}">
+  <meta name="twitter:card" content="summary">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="{{ url_for('static', filename='img/favicon.svg') }}" type="image/svg+xml">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  {# Apply a saved theme before first paint so the page never flashes the wrong colours. #}
+  <script>
+    try {
+      const theme = localStorage.getItem("theme");
+      if (theme) document.documentElement.dataset.theme = theme;
+    } catch (_) {}
+  </script>
+  <script src="{{ url_for('static', filename='js/main.js') }}" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <nav class="nav container" aria-label="Main">
+      <a class="brand" href="{{ url_for('site.index') }}">{{ site.name }}</a>
+      <ul class="nav-links">
+        {% set home = url_for('site.index') %}
+        <li><a href="{{ home }}#about">About</a></li>
+        <li><a href="{{ home }}#experience">Experience</a></li>
+        {% if projects %}<li><a href="{{ home }}#projects">Projects</a></li>{% endif %}
+        <li><a href="{{ home }}#skills">Skills</a></li>
+        <li><a href="{{ home }}#contact">Contact</a></li>
+      </ul>
+      <button class="theme-toggle" type="button" aria-label="Switch colour theme" data-theme-toggle>
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+          <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/>
+          <path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/>
+        </svg>
+      </button>
+    </nav>
+  </header>
+
+  <main id="main">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>© {{ current_year }} {{ site.name }}</p>
+      <p class="muted">Built with Python &amp; Flask, served as static HTML.</p>
+    </div>
+  </footer>
+</body>
+</html>
