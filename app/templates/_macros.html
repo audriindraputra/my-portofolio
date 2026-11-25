@@ -1,0 +1,16 @@
+{% macro tags(items) -%}
+  <ul class="tags">{% for item in items %}<li>{{ item }}</li>{% endfor %}</ul>
+{%- endmacro %}
+
+{# A rebuilt project names both stacks, so the original tools are never mistaken for the
+   tools of the web version (and the other way round). #}
+{% macro project_stack(page) -%}
+{% if page.rebuild_stack %}
+<dl class="stack-rows">
+  <dt>Original</dt><dd>{{ tags(page.stack) }}</dd>
+  <dt>Web rebuild</dt><dd>{{ tags(page.rebuild_stack) }}</dd>
+</dl>
+{% else %}
+{{ tags(page.stack) }}
+{% endif %}
+{%- endmacro %}

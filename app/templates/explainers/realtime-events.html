@@ -1,0 +1,128 @@
+{#- Architecture diagram with step-by-step scenarios. Every element lists the scenarios it
+    takes part in (data-s); the script lights up the active one. Without JavaScript the
+    diagram and every scenario's steps are still shown. -#}
+
+{% from "explainers/_diagram.html" import node, edge, arrow_defs %}
+
+<section class="explainer" data-explainer="realtime-events" aria-labelledby="explainer-title">
+  <h2 id="explainer-title" class="explainer-title">How a user action travels</h2>
+  <p class="muted explainer-lead">Pick a scenario to see its steps and follow its path in the diagram. The architecture is drawn from the real system; names and numbers are illustrative.</p>
+
+  <div class="scenario-tabs" role="tablist" aria-label="Scenarios" hidden>
+    <button type="button" role="tab" data-tab="normal" aria-selected="true">1. A new user without gender</button>
+    <button type="button" role="tab" data-tab="review" aria-selected="false">2. A review that earns points</button>
+    <button type="button" role="tab" data-tab="duplicate" aria-selected="false">3. A duplicate message</button>
+    <button type="button" role="tab" data-tab="failure" aria-selected="false">4. When a task fails</button>
+  </div>
+
+  <div class="scenario-panels" aria-live="polite">
+    <div class="scenario" data-panel="normal" role="tabpanel">
+      <h3>1. A new user without gender</h3>
+      <ol>
+        <li>A user signs up and leaves gender empty.</li>
+        <li>The backend saves the user to PostgreSQL, and only then publishes a message.</li>
+        <li>The message waits in the <code>gender_predict</code> queue. The task is light, so four workers share it.</li>
+        <li>A worker takes it and asks the Data Science model for a gender.</li>
+        <li>The prediction is saved to PostgreSQL and Elasticsearch, and goes to BigQuery with the next batch. A gender the user enters later always wins.</li>
+      </ol>
+    </div>
+    <div class="scenario" data-panel="review" role="tabpanel">
+      <h3>2. A review that earns points</h3>
+      <ol>
+        <li>A user posts a review.</li>
+        <li>The backend saves it, then publishes a message.</li>
+        <li>A <code>spam_check</code> worker asks the Data Science spam model whether the review is genuine.</li>
+        <li>A valid review earns points, like daily missions do. The single <code>points</code> worker recounts the user's total; this is too slow to do inside the backend.</li>
+        <li>The new total is saved to PostgreSQL, Elasticsearch and the next BigQuery batch.</li>
+      </ol>
+    </div>
+    <div class="scenario" data-panel="duplicate" role="tabpanel">
+      <h3>3. A duplicate message</h3>
+      <p>A queue can deliver the same message twice, for example after a reconnect. Here is why that does no harm.</p>
+      <ol>
+        <li>A user has 25 points (two valid reviews at 10, one mission at 5) and posts a third valid review. The message for it arrives <strong>twice</strong>.</li>
+        <li>The points task therefore runs twice for that user.</li>
+        <li>The task does not add 10 to the old total. It counts the total again from the reviews and missions, so both runs save the same number.</li>
+      </ol>
+      <table class="dup-table">
+        <thead>
+          <tr><th scope="col">How the task updates points</th><th scope="col" class="num">After 1st message</th><th scope="col" class="num">After 2nd message</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">Add 10 to the old total</th><td class="num">35</td><td class="num is-bad">45 (wrong)</td></tr>
+          <tr><th scope="row">Count again: 3 × 10 + 5</th><td class="num">35</td><td class="num is-good">35 (right)</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="scenario" data-panel="failure" role="tabpanel">
+      <h3>4. When a task fails</h3>
+      <ol>
+        <li>The Data Science API is down while a review is being checked, so the task fails.</li>
+        <li>The message was acknowledged as soon as it arrived, so the queue will not send it again.</li>
+        <li>The service posts an alert to the office chat through a webhook.</li>
+        <li>An Airflow job reconciles each task category: daily, weekly for heavy tasks, or straight away when an alert calls for it.</li>
+        <li>It counts the results again from the source data in PostgreSQL and saves them, which is always safe because tasks overwrite instead of adding.</li>
+      </ol>
+    </div>
+  </div>
+
+  <p class="scroll-hint muted">Swipe sideways to see the whole diagram.</p>
+  <div class="diagram-scroll">
+    <svg class="diagram" viewBox="0 0 1080 580" role="img" aria-labelledby="diagram-title diagram-desc">
+      <title id="diagram-title">Event-driven data service architecture</title>
+      <desc id="diagram-desc">A user action is committed by the backend to PostgreSQL and then published to RabbitMQ. Three queues, gender_predict, spam_check and points, feed a Go data service with four, two and one workers. The service calls the Data Science API and writes to PostgreSQL, Elasticsearch and BigQuery. Failed tasks send a webhook alert to the office chat, and Airflow reconciliation jobs recompute the results from the source data.</desc>
+      {{ arrow_defs() }}
+
+      {# --- containers --- #}
+      <g class="container-box" id="n-mq" data-s="normal review duplicate failure">
+        <rect x="380" y="110" width="180" height="340" rx="10"></rect>
+        <text class="container-label" x="396" y="136">RabbitMQ</text>
+      </g>
+      <g class="container-box" id="n-go" data-s="normal review duplicate failure">
+        <rect x="610" y="110" width="190" height="340" rx="10"></rect>
+        <text class="container-label" x="626" y="136">Go data service</text>
+      </g>
+
+      {# --- edges (drawn under the nodes) --- #}
+      {{ edge("e-user-backend", "M150,262 H180", "normal review") }}
+      {{ edge("e-backend-db", "M260,294 V380", "normal review") }}
+      {{ edge("e-backend-mq", "M340,262 H380", "normal review") }}
+      {{ edge("e-gender", "M544,178 H626", "normal") }}
+      {{ edge("e-spam", "M544,278 H626", "review failure") }}
+      {{ edge("e-points", "M544,378 H626", "review duplicate") }}
+      {{ edge("e-go-ds", "M705,110 V78", "normal review failure") }}
+      {{ edge("e-go-pg", "M800,178 C825,178 825,162 850,162", "normal review duplicate") }}
+      {{ edge("e-go-es", "M800,278 C825,278 825,272 850,272", "normal review duplicate") }}
+      {{ edge("e-go-bq", "M800,378 C825,378 825,382 850,382", "normal review duplicate") }}
+      {{ edge("e-go-chat", "M705,450 V490", "failure") }}
+      {{ edge("e-airflow-sinks", "M955,490 V416", "failure") }}
+      {{ edge("e-airflow-db", "M955,554 V568 H260 V446", "failure") }}
+
+      <text class="edge-label" x="566" y="168">ack</text>
+      <text class="edge-label" x="268" y="562">reads the source to recompute</text>
+
+      {# --- nodes --- #}
+      {{ node("n-user", 20, 230, 130, 64, "App user", "app actions", "normal review") }}
+      {{ node("n-backend", 180, 230, 160, 64, "Backend service", "commit, then publish", "normal review") }}
+      {{ node("n-appdb", 180, 380, 160, 64, "PostgreSQL", "application data", "normal review failure") }}
+
+      {{ node("q-gender", 396, 150, 148, 56, "gender_predict", "light", "normal", true) }}
+      {{ node("q-spam", 396, 250, 148, 56, "spam_check", "medium", "review failure", true) }}
+      {{ node("q-points", 396, 350, 148, 56, "points", "heavy", "review duplicate", true) }}
+
+      {{ node("w-gender", 626, 150, 158, 56, "4 workers", "predict gender", "normal") }}
+      {{ node("w-spam", 626, 250, 158, 56, "2 workers", "check the review", "review failure") }}
+      {{ node("w-points", 626, 350, 158, 56, "1 worker", "recompute points", "review duplicate") }}
+
+      {{ node("n-ds", 610, 20, 190, 58, "Data Science API", "gender and spam models", "normal review failure") }}
+
+      {{ node("s-pg", 850, 130, 210, 64, "PostgreSQL", "user data", "normal review duplicate failure") }}
+      {{ node("s-es", 850, 240, 210, 64, "Elasticsearch", "search and app data", "normal review duplicate failure") }}
+      {{ node("s-bq", 850, 350, 210, 64, "BigQuery", "reports, loaded in batches", "normal review duplicate failure") }}
+
+      {{ node("n-chat", 610, 490, 190, 64, "Office chat", "webhook alert on failure", "failure") }}
+      {{ node("n-airflow", 850, 490, 210, 64, "Airflow reconciliation", "daily, weekly or on demand", "failure") }}
+    </svg>
+  </div>
+
+</section>

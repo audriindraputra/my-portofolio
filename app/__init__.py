@@ -6,7 +6,7 @@ from flask_flatpages import FlatPages
 from flask_frozen import Freezer
 
 from . import config
-from .content import load_site, published_projects
+from .content import load_site, project_groups, published_projects
 from .routes import bp
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
@@ -45,7 +45,8 @@ def create_app(overrides: dict | None = None) -> Flask:
     def inject_content():
         return {
             "site": load_site(),
-            "projects": published_projects(),
+            "projects": (projects := published_projects()),
+            "project_groups": project_groups(projects),
             "current_year": dt.date.today().year,
         }
 

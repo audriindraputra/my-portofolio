@@ -17,6 +17,7 @@ content/ (YAML + Markdown) → Flask + Jinja templates → Frozen-Flask → buil
 
 ```bash
 uv sync                                  # install dependencies
+uv run python -m pipelines                # build every dashboard's data (~10 s)
 uv run flask --app app run --debug       # live preview at http://localhost:5000
 ```
 
@@ -39,12 +40,47 @@ uv run python freeze.py --serve          # http://localhost:8000/my-portofolio/
 
 To add a project, copy `content/projects/example-case-study.md`, rename it (the file name
 becomes the URL), fill it in and remove `draft: true`. The build fails with a clear message
-if required fields (`title`, `summary`, `stack`, `date`) are missing.
+if required fields (`title`, `kind`, `summary`, `stack`, `date`) are missing. `kind` groups the
+projects on the home page (e.g. `Dashboard`, `Data pipeline`); a new kind gets its own group.
+
+A case study can carry one interactive part above its text:
+
+- `dashboard: <name>` draws `app/templates/dashboards/<name>.html` with
+  `app/static/js/dashboards/<name>.js`, fed by `app/static/data/<name>.json` from a pipeline.
+- `explainer: <name>` draws `app/templates/explainers/<name>.html` with
+  `app/static/js/explainers/<name>.js`, for diagrams that need no data.
+
+## Data pipelines
+
+Each dashboard on a case study has its own pipeline, registered in `pipelines/build.py`
+under the same name as the case study's `dashboard` field:
+
+| Pipeline | Case study |
+|---|---|
+| `pipelines/market_coverage/` | *Market coverage & white-space analysis* |
+| `pipelines/internal_audit/` | *Internal audit performance* |
+| `pipelines/procurement/` | *Supplier delivery performance (OTIF)* |
+| `pipelines/forecast/` | *Production forecast accuracy* |
+| `pipelines/manufacturing/` | *Manufacturing: orders, machines and returns* |
+| `pipelines/warehouse/` | *Warehouse: stock, batches, operations and reservations* |
+
+```
+generate.py → data/<pipeline>/raw/*.csv → DuckDB (sql/01_staging, sql/02_marts)
+            → export.py → app/static/data/<dashboard>.json → js/dashboards/<dashboard>.js
+```
+
+- Run one with `uv run python -m pipelines.<pipeline>`; `freeze.py` runs them all.
+- Charts shared by every dashboard live in `app/static/js/viz.js`.
+- All data is synthetic and seeded, so every run produces identical files.
+- The raw CSVs in `data/market_coverage/raw/` can be loaded into Power BI as-is.
+- `freeze.py` runs the pipeline before every build; both output folders are git-ignored.
+- `basemap.json` (Indonesia outline from Natural Earth) is committed; rebuild it with
+  `uv run python -m pipelines.market_coverage.basemap <ne_50m_admin_0_countries.geojson>`.
 
 ## Checks
 
 ```bash
-uv run pytest                            # build, broken links, drafts, content validation
+uv run pytest                            # build, broken links, drafts, content, data quality
 uv run ruff check . && uv run ruff format --check .
 ```
 

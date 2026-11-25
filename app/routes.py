@@ -1,4 +1,6 @@
-from flask import Blueprint, Response, abort, render_template, url_for
+from pathlib import Path
+
+from flask import Blueprint, Response, abort, current_app, render_template, url_for
 
 from .content import get_pages, published_projects, validate_project
 
@@ -16,6 +18,13 @@ def project(slug):
     validate_project(page)
     if page.meta.get("draft", False):
         abort(404)
+    dashboard = page.meta.get("dashboard")
+    if dashboard:
+        data_file = Path(current_app.static_folder) / "data" / f"{dashboard}.json"
+        if not data_file.is_file():
+            raise FileNotFoundError(
+                f"{data_file} is missing; run `uv run python freeze.py` to build the data"
+            )
     return render_template("project.html", page=page)
 
 

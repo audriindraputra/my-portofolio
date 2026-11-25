@@ -1,0 +1,115 @@
+{#- Search explainer: a playground that shows the Query DSL behind each search, then a
+    diagram of how the indices stay in sync with PostgreSQL. -#}
+
+{% from "explainers/_diagram.html" import node, edge, arrow_defs %}
+
+<section class="explainer" aria-labelledby="playground-title">
+  <h2 id="playground-title" class="explainer-title">Try the search</h2>
+  <p class="muted explainer-lead">Search fictional review posts, outlets, merchants, users, promos and vouchers. The panel on the right shows the request the app would send. The data is invented and the ranking is simplified to show the logic.</p>
+  <noscript><p class="dash-message">The search playground needs JavaScript.</p></noscript>
+
+  <div class="playground" data-playground hidden>
+    <form class="search-form" role="search">
+      <label class="visually-hidden" for="search-query">Search</label>
+      <input id="search-query" type="search" data-query autocomplete="off" placeholder="Search dishes, places, people or promos" value="nasgor">
+    </form>
+    <div class="examples" aria-label="Example searches">
+      <span class="muted">Try:</span>
+      <button type="button" data-example="nasgor">nasgor</button>
+      <button type="button" data-example="naso goreng">naso goreng</button>
+      <button type="button" data-example="pastaa">pastaa</button>
+      <button type="button" data-example="ayam rantin">ayam rantin</button>
+      <button type="button" data-example="kopi">kopi</button>
+      <button type="button" data-example="voucher">voucher</button>
+    </div>
+    <div class="search-controls">
+      <label class="switch"><input type="checkbox" data-fuzzy checked> Typo tolerance</label>
+      <label>Sort <select data-sort></select></label>
+    </div>
+    <div class="scopes" data-scopes aria-label="Search in"></div>
+    <p class="search-summary muted" data-summary aria-live="polite"></p>
+
+    <div class="search-layout">
+      <div class="hits" data-results></div>
+      <div class="dsl">
+        <p class="dsl-label">Query DSL</p>
+        <pre><code data-dsl></code></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="explainer" data-scenarios aria-labelledby="sync-title">
+  <h2 id="sync-title" class="explainer-title">How the indices stay in sync</h2>
+  <p class="muted explainer-lead">PostgreSQL stays the source of truth. Elasticsearch holds a copy shaped for searching, kept fresh in real time and checked on a schedule.</p>
+
+  <div class="scenario-tabs" role="tablist" aria-label="Scenarios" hidden>
+    <button type="button" role="tab" data-tab="post" aria-selected="true">1. A new review post</button>
+    <button type="button" role="tab" data-tab="refresh" aria-selected="false">2. The scheduled refresh</button>
+    <button type="button" role="tab" data-tab="search" aria-selected="false">3. A search</button>
+  </div>
+
+  <div class="scenario-panels" aria-live="polite">
+    <div class="scenario" data-panel="post" role="tabpanel">
+      <h3>1. A new review post</h3>
+      <ol>
+        <li>A user posts a review with a photo. The backend saves it to PostgreSQL and publishes an event.</li>
+        <li>The Go data service picks the event up and indexes the new review post.</li>
+        <li>It also updates the outlet document: its rating, review count and popularity, so the outlet ranks correctly straight away.</li>
+      </ol>
+    </div>
+    <div class="scenario" data-panel="refresh" role="tabpanel">
+      <h3>2. The scheduled refresh</h3>
+      <ol>
+        <li>Airflow refreshes the indices on a schedule: daily, and weekly for the heavier ones.</li>
+        <li>Each run reads the current data from PostgreSQL and rewrites the documents, so anything the real-time path missed is corrected.</li>
+        <li>Documents are built whole, with outlet, merchant and stats already joined, so searches never need a join.</li>
+      </ol>
+    </div>
+    <div class="scenario" data-panel="search" role="tabpanel">
+      <h3>3. A search</h3>
+      <ol>
+        <li>A user types into the search bar, typos and all.</li>
+        <li>The backend sends one Query DSL request across the indices: matching, typo tolerance, filters and sorting in one go.</li>
+        <li>Results come back already ranked, with counts per type for the tabs, without touching PostgreSQL.</li>
+      </ol>
+    </div>
+  </div>
+
+  <p class="scroll-hint muted">Swipe sideways to see the whole diagram.</p>
+  <div class="diagram-scroll">
+    <svg class="diagram" viewBox="0 0 1080 420" role="img" aria-labelledby="sync-diagram-title sync-diagram-desc">
+      <title id="sync-diagram-title">How the search indices are kept in sync</title>
+      <desc id="sync-diagram-desc">The backend writes to PostgreSQL and publishes events. A Go data service updates the Elasticsearch indices in real time, and Airflow refreshes them daily and weekly from PostgreSQL. Searches go from the backend straight to Elasticsearch, which holds indices for outlets, merchants, reviews, users, and promos and vouchers.</desc>
+      {{ arrow_defs() }}
+
+      <g class="container-box" id="n-es" data-s="post refresh search">
+        <rect x="640" y="20" width="420" height="380" rx="10"></rect>
+        <text class="container-label" x="656" y="46">Elasticsearch</text>
+      </g>
+
+      {{ edge("e-user-backend", "M150,182 H180", "post search") }}
+      {{ edge("e-backend-pg", "M260,214 V300", "post") }}
+      {{ edge("e-backend-go", "M340,166 C370,166 370,92 400,92", "post") }}
+      {{ edge("e-go-reviews", "M580,92 C620,92 620,190 660,190", "post") }}
+      {{ edge("e-go-outlets", "M580,92 H660", "post") }}
+      {{ edge("e-pg-airflow", "M340,332 H400", "refresh") }}
+      {{ edge("e-airflow-es", "M580,332 H640", "refresh") }}
+      {{ edge("e-backend-es", "M340,198 H380 V230 H640", "search") }}
+      <text class="edge-label" x="390" y="222">search request</text>
+      <text class="edge-label" x="350" y="128">event</text>
+
+      {{ node("n-user", 20, 150, 130, 64, "App user", "posts and searches", "post search") }}
+      {{ node("n-backend", 180, 150, 160, 64, "Backend", "writes and searches", "post search") }}
+      {{ node("n-pg", 180, 300, 160, 64, "PostgreSQL", "source of truth", "post refresh") }}
+      {{ node("n-go", 400, 60, 180, 64, "Go data service", "real-time updates", "post") }}
+      {{ node("n-airflow", 400, 300, 180, 64, "Airflow", "daily and weekly refresh", "refresh") }}
+
+      {{ node("i-outlets", 660, 60, 180, 60, "outlets", "rating, popularity", "post refresh search", true) }}
+      {{ node("i-merchants", 860, 60, 180, 60, "merchants", "brand and its outlets", "refresh search", true) }}
+      {{ node("i-reviews", 660, 160, 180, 60, "reviews", "posts with photos", "post refresh search", true) }}
+      {{ node("i-users", 860, 160, 180, 60, "users", "profiles", "refresh search", true) }}
+      {{ node("i-promos", 660, 260, 180, 60, "promos", "promos and vouchers", "refresh search", true) }}
+    </svg>
+  </div>
+</section>

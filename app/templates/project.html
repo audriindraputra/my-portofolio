@@ -1,22 +1,46 @@
 {% extends "base.html" %}
+{% from "_macros.html" import project_stack %}
 
 {% block title %}{{ page.title }} · {{ site.name }}{% endblock %}
 {% block description %}{{ page.summary }}{% endblock %}
 
 {% block content %}
-<article class="container project">
-  <a class="back" href="{{ url_for('site.index') }}#projects">← All projects</a>
-  <header class="project-header">
-    <h1>{{ page.title }}</h1>
-    <p class="lead">{{ page.summary }}</p>
-    <ul class="tags">{% for item in page.stack %}<li>{{ item }}</li>{% endfor %}</ul>
-    <p class="muted">
-      {{ page.date.strftime('%B %Y') }}
-      {% if page.repo %} · <a href="{{ page.repo }}" rel="noopener" target="_blank">Source code</a>{% endif %}
-    </p>
-  </header>
-  <div class="prose">
-    {{ page.html|safe }}
+<article class="project">
+  <div class="container">
+    <a class="back" href="{{ url_for('site.index') }}#projects">← All projects</a>
+    <header class="project-header">
+      <p class="eyebrow">{{ page.kind }}</p>
+      <h1>{{ page.title }}</h1>
+      <p class="lead">{{ page.summary }}</p>
+      {{ project_stack(page) }}
+      <p class="muted">
+        {{ page.date.strftime('%B %Y') }}
+        {% if page.repo %} · <a href="{{ page.repo }}" rel="noopener" target="_blank">Source code</a>{% endif %}
+      </p>
+    </header>
+  </div>
+
+  {% if page.dashboard %}
+  <div class="container-wide">
+    {% include "dashboards/" ~ page.dashboard ~ ".html" %}
+  </div>
+  {% endif %}
+
+  {% if page.explainer %}
+  <div class="container-wide">
+    {% include "explainers/" ~ page.explainer ~ ".html" %}
+  </div>
+  {% endif %}
+
+  <div class="container">
+    <div class="prose">
+      {{ page.html|safe }}
+    </div>
   </div>
 </article>
+{% endblock %}
+
+{% block scripts %}
+{% if page.dashboard %}<script type="module" src="{{ url_for('static', filename='js/dashboard.js') }}"></script>{% endif %}
+{% if page.explainer %}<script type="module" src="{{ url_for('static', filename='js/explainers/' ~ page.explainer ~ '.js') }}"></script>{% endif %}
 {% endblock %}

@@ -8,7 +8,7 @@ from flask import current_app
 from flask_flatpages import FlatPages, Page
 
 SITE_REQUIRED_KEYS = ("name", "role", "tagline", "summary", "contact", "experience", "skills")
-PROJECT_REQUIRED_FIELDS = ("title", "summary", "stack", "date")
+PROJECT_REQUIRED_FIELDS = ("title", "kind", "summary", "stack", "date")
 
 
 def load_site() -> dict:
@@ -32,8 +32,9 @@ def validate_project(page: Page) -> None:
     missing = [field for field in PROJECT_REQUIRED_FIELDS if not page.meta.get(field)]
     if missing:
         raise ValueError(f"{source}: missing front matter fields: {', '.join(missing)}")
-    if not isinstance(page.meta["stack"], list):
-        raise ValueError(f"{source}: 'stack' must be a list, e.g. [Python, Airflow]")
+    for field in ("stack", "rebuild_stack"):
+        if field in page.meta and not isinstance(page.meta[field], list):
+            raise ValueError(f"{source}: '{field}' must be a list, e.g. [Python, Airflow]")
     if not isinstance(page.meta["date"], dt.date):
         raise ValueError(f"{source}: 'date' must be written as YYYY-MM-DD")
 
@@ -46,3 +47,11 @@ def published_projects() -> list[Page]:
         if not page.meta.get("draft", False):
             projects.append(page)
     return sorted(projects, key=lambda page: page.meta["date"], reverse=True)
+
+
+def project_groups(projects: list[Page]) -> list[tuple[str, list[Page]]]:
+    """Projects grouped by kind (Dashboard, Data pipeline, ...); the newest group first."""
+    groups: dict[str, list[Page]] = {}
+    for page in projects:  # already newest first, so dict order follows the newest project
+        groups.setdefault(page.meta["kind"], []).append(page)
+    return list(groups.items())

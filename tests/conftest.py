@@ -4,10 +4,17 @@ from pathlib import Path
 import pytest
 
 from app import PROJECT_ROOT, create_app
+from pipelines.build import run_all
 
 # A base URL with a sub-path, like GitHub Pages project sites, so path-prefix bugs show up.
 BASE_URL = "https://example.github.io/portfolio/"
 BASE_PATH = "/portfolio/"
+
+
+@pytest.fixture(scope="session", autouse=True)
+def dashboard_data():
+    """The site build needs the pipelines' JSON, exactly as freeze.py produces it."""
+    run_all()
 
 
 @pytest.fixture

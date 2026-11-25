@@ -1,4 +1,5 @@
 title: Example case study
+kind: Data pipeline
 summary: One or two sentences on the problem and the outcome. Shown on the project card.
 stack: [Python, Apache Airflow, dbt, BigQuery]
 date: 2026-11-01
@@ -8,7 +9,10 @@ draft: true
 <!--
 Template for a project case study. Copy this file, rename it (the file name becomes the URL:
 content/projects/bmkg-pipeline.md -> /projects/bmkg-pipeline/), fill it in and remove
-`draft: true` to publish it. `repo` is optional; title, summary, stack and date are required.
+`draft: true` to publish it. `repo` is optional; title, kind, summary, stack and date are required.
+`kind` groups the projects on the home page, e.g. Dashboard, Data pipeline, Machine learning.
+For a work project rebuilt for this site, `stack` lists the tools of the original and the
+optional `rebuild_stack` lists the tools of the web version; the page shows them apart.
 -->
 
 ## The problem

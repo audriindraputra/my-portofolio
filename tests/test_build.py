@@ -11,6 +11,7 @@ from .conftest import BASE_PATH, BASE_URL
 
 PUBLISHED_PROJECT = """\
 title: Demo pipeline
+kind: Data pipeline
 summary: A pipeline used only by the test suite.
 stack: [Python, Airflow]
 date: 2026-10-01
@@ -29,7 +30,7 @@ class LinkCollector(HTMLParser):
 
     def handle_starttag(self, tag, attrs):
         for name, value in attrs:
-            if name in ("href", "src") and value:
+            if name in ("href", "src", "data-src") and value:
                 self.links.append(value)
             elif name == "id" and value:
                 self.ids.add(value)
@@ -54,8 +55,38 @@ def test_real_content_builds(build):
     for expected in ("index.html", "404.html", "sitemap.xml", "robots.txt", "static/css/style.css"):
         assert (out / expected).is_file(), expected
     # The example case study is a draft and must not be published.
-    assert not (out / "projects").exists()
+    assert not (out / "projects" / "example-case-study").exists()
     assert "Example case study" not in (out / "index.html").read_text(encoding="utf-8")
+    # Dashboard case studies ship with their data and script, labelled as synthetic.
+    assert (out / "static" / "js" / "dashboard.js").is_file()
+    dashboards = {  # case-study slug: dashboard name
+        "market-coverage": "market-coverage",
+        "internal-audit": "internal-audit",
+        "procurement": "procurement",
+        "forecast-accuracy": "forecast",
+        "manufacturing": "manufacturing",
+        "warehouse": "warehouse",
+    }
+    for slug, dashboard in dashboards.items():
+        page = (out / "projects" / slug / "index.html").read_text(encoding="utf-8")
+        assert "Synthetic data." in page, dashboard
+        assert f'data-dashboard="{dashboard}"' in page, dashboard
+        assert (out / "static" / "data" / f"{dashboard}.json").is_file(), dashboard
+        assert (out / "static" / "js" / "dashboards" / f"{dashboard}.js").is_file(), dashboard
+    # Explainer case studies ship their diagram and script, and appear in their own group.
+    explainer = (out / "projects" / "realtime-events" / "index.html").read_text(encoding="utf-8")
+    assert 'data-explainer="realtime-events"' in explainer
+    assert (out / "static" / "js" / "explainers" / "realtime-events.js").is_file()
+    home = (out / "index.html").read_text(encoding="utf-8")
+    assert "Data pipeline projects" in home and "Search engine projects" in home
+    search = (out / "projects" / "review-search" / "index.html").read_text(encoding="utf-8")
+    assert "data-playground" in search and "data-scenarios" in search
+    assert "Workflow automation projects" in home
+    sheet = (out / "projects" / "sheet-automation" / "index.html").read_text(encoding="utf-8")
+    assert "data-sheet-demo" in sheet
+    scripts = ("review-search.js", "review-search-data.js", "scenarios.js", "sheet-automation.js")
+    for script in scripts:
+        assert (out / "static" / "js" / "explainers" / script).is_file(), script
 
 
 def test_internal_links_and_anchors_resolve(build, content_dir):
@@ -88,7 +119,7 @@ def test_published_project_gets_page_card_and_sitemap_entry(build, content_dir):
 def test_project_with_missing_fields_fails_the_build(build, content_dir):
     (content_dir / "projects" / "broken.md").write_text("title: Broken\n\nBody\n", encoding="utf-8")
 
-    with pytest.raises(ValueError, match=r"broken\.md: missing front matter fields: summary"):
+    with pytest.raises(ValueError, match=r"broken\.md: missing front matter fields: kind, summary"):
         build(content_dir)
 
 
@@ -107,5 +138,5 @@ def test_no_phone_number_is_published(build):
     phone = re.compile(r"(\+62|\b0)8\d{7,}")
 
     for file in out.rglob("*"):
-        if file.suffix in (".html", ".xml", ".txt"):
+        if file.suffix in (".html", ".xml", ".txt", ".json"):
             assert not phone.search(file.read_text(encoding="utf-8")), file.name

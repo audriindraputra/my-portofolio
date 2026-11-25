@@ -1,0 +1,16 @@
+{# Shared building blocks for dashboard templates. #}
+{% macro chart_card(name, title, subtitle, span='', toggle=true, note=none) -%}
+<figure class="chart-card {{ span }}" data-chart="{{ name }}">
+  <div class="chart-card-head">
+    <div>
+      <h4>{{ title }}</h4>
+      <p class="chart-sub">{{ subtitle }}</p>
+    </div>
+    {% if toggle %}<button type="button" class="table-toggle" aria-pressed="false">Table</button>{% endif %}
+  </div>
+  <div class="chart-legend"></div>
+  <div class="chart-body"></div>
+  <div class="chart-table" hidden></div>
+  {% if note %}<p class="chart-note">{{ note }}</p>{% endif %}
+</figure>
+{%- endmacro %}

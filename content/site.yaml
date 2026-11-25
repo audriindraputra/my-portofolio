@@ -22,7 +22,8 @@ summary:
 contact:
   email: audri.rayi@gmail.com
   linkedin: https://www.linkedin.com/in/muhammadaudri
-  github: https://github.com/audriindraputra
+  # Hidden for now; remove the # to show the GitHub button in the contact section again.
+  # github: https://github.com/audriindraputra
 
 focus:
   - title: Enterprise data & BI
@@ -45,6 +46,7 @@ experience:
   - role: Data Engineer
     company: Arya Noble (Holding)
     note: Deployed to Genero & Erha Clinic
+    employment: Contract
     start: Apr 2025
     end: Present
     highlights:
@@ -60,6 +62,7 @@ experience:
   - role: Data Engineer
     company: Horego
     note: Formerly Cashbac
+    employment: Full-time
     start: Nov 2022
     end: Mar 2025
     highlights:

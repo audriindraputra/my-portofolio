@@ -1,0 +1,22 @@
+{#- Building blocks for architecture diagrams in explainers. Every element lists the
+    scenarios it takes part in (data-s), so a scenario tab can light up its path. -#}
+
+{% macro node(id, x, y, w, h, title, sub, s, mono=false) -%}
+<g class="node" id="{{ id }}" data-s="{{ s }}">
+  <rect x="{{ x }}" y="{{ y }}" width="{{ w }}" height="{{ h }}" rx="8"></rect>
+  <text class="node-title{% if mono %} mono{% endif %}" x="{{ x + 12 }}" y="{{ y + 25 }}">{{ title }}</text>
+  <text class="node-sub" x="{{ x + 12 }}" y="{{ y + 45 }}">{{ sub }}</text>
+</g>
+{%- endmacro %}
+
+{% macro edge(id, d, s) -%}
+<path class="edge" id="{{ id }}" d="{{ d }}" data-s="{{ s }}" marker-end="url(#arrow)"></path>
+{%- endmacro %}
+
+{% macro arrow_defs() -%}
+<defs>
+  <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M0,0 L10,5 L0,10 z" class="arrow-head"></path>
+  </marker>
+</defs>
+{%- endmacro %}

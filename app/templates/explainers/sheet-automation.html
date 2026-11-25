@@ -1,0 +1,92 @@
+{#- Workflow automation explainer: a mock spreadsheet whose button triggers a mock Airflow
+    run, then a diagram of the real components. -#}
+
+{% from "explainers/_diagram.html" import node, edge, arrow_defs %}
+
+<section class="explainer" aria-labelledby="sheet-title">
+  <h2 id="sheet-title" class="explainer-title">Try it as the operations team</h2>
+  <p class="muted explainer-lead">Set a row's job status to <strong>to do</strong> and press <strong>Run jobs</strong>, as the operations team does. Everything here runs in your browser on invented vouchers; the request and the Airflow steps mirror the real flow.</p>
+  <noscript><p class="dash-message">The spreadsheet demo needs JavaScript.</p></noscript>
+
+  <div class="sheet-demo" data-sheet-demo hidden>
+    <p class="scroll-hint muted">Swipe the sheet sideways to reach the job status column.</p>
+    <div class="sheet-window">
+      <div class="sheet-toolbar">
+        <span class="sheet-name">Vouchers to publish</span>
+        <div class="sheet-actions">
+          <button type="button" class="sheet-run" data-run>▶ Run jobs</button>
+          <button type="button" class="sheet-reset" data-reset>Reset</button>
+        </div>
+      </div>
+      <div class="sheet-scroll">
+        <table class="sheet">
+          <thead>
+            <tr>
+              <th scope="col" class="rownum"></th>
+              <th scope="col">code</th>
+              <th scope="col">title</th>
+              <th scope="col">discount</th>
+              <th scope="col">start</th>
+              <th scope="col">end</th>
+              <th scope="col" class="num">quota</th>
+              <th scope="col">job status</th>
+              <th scope="col">message</th>
+            </tr>
+          </thead>
+          <tbody data-rows></tbody>
+        </table>
+      </div>
+      <div class="sheet-tabs" aria-label="Sheet tabs">
+        <span class="is-active">Voucher</span><span>Promo</span><span>Campaign</span><span>Event</span>
+      </div>
+    </div>
+
+    <div class="run-panels">
+      <div class="dag-panel">
+        <p class="dsl-label">Airflow DAG <code>voucher_upload</code></p>
+        <ol class="dag-tasks" data-tasks></ol>
+      </div>
+      <div class="log-panel">
+        <p class="dsl-label">What happened</p>
+        <ol class="run-log" data-log aria-live="polite"></ol>
+      </div>
+    </div>
+    <p class="muted sheet-note">Promo, Campaign and Event tabs work the same way, each with its own DAG.</p>
+  </div>
+</section>
+
+<section class="explainer" aria-labelledby="flow-title">
+  <h2 id="flow-title" class="explainer-title">The pieces behind the button</h2>
+  <p class="muted explainer-lead">No new internal tool: the spreadsheet the team already uses becomes the front end, and Airflow does the careful part.</p>
+  <p class="scroll-hint muted">Swipe sideways to see the whole diagram.</p>
+  <div class="diagram-scroll">
+    <svg class="diagram" viewBox="0 0 1080 300" role="img" aria-labelledby="flow-diagram-title flow-diagram-desc">
+      <title id="flow-diagram-title">Spreadsheet-triggered Airflow workflow</title>
+      <desc id="flow-diagram-desc">The operations team edits Google Sheets. A button runs Apps Script, which calls the Airflow REST API to start a DAG. The DAG reads the rows marked to do, validates them, inserts the valid ones into the app database and writes each row's status back to the sheet.</desc>
+      {{ arrow_defs() }}
+
+      <g class="container-box" id="n-airflow-box" data-s="all">
+        <rect x="600" y="20" width="460" height="260" rx="10"></rect>
+        <text class="container-label" x="616" y="46">Airflow DAG</text>
+      </g>
+
+      {{ edge("f1", "M170,140 H190", "all") }}
+      {{ edge("f2", "M360,140 H400", "all") }}
+      {{ edge("f3", "M560,140 C590,140 590,92 620,92", "all") }}
+      {{ edge("f4", "M790,92 H830", "all") }}
+      {{ edge("f5", "M925,124 V160", "all") }}
+      {{ edge("f6", "M830,192 H790", "all") }}
+      {{ edge("f7", "M705,224 V250 H275 V172", "all") }}
+      <text class="edge-label" x="545" y="100">REST API</text>
+      <text class="edge-label" x="420" y="244">status written back to each row</text>
+
+      {{ node("a-ops", 20, 108, 150, 64, "Operations team", "fills in a row", "all") }}
+      {{ node("a-sheet", 190, 108, 170, 64, "Google Sheets", "job status: to do", "all") }}
+      {{ node("a-script", 400, 108, 160, 64, "Apps Script", "the Run jobs button", "all") }}
+      {{ node("t-read", 620, 60, 170, 64, "read_todo_rows", "rows marked to do", "all", true) }}
+      {{ node("t-validate", 830, 60, 200, 64, "validate_rows", "fields, dates, codes", "all", true) }}
+      {{ node("t-insert", 830, 160, 200, 64, "insert_vouchers", "into the app database", "all", true) }}
+      {{ node("t-write", 620, 160, 170, 64, "write_back_status", "done or failed + reason", "all", true) }}
+    </svg>
+  </div>
+</section>
