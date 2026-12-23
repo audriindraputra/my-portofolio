@@ -11,13 +11,15 @@ tagline: >-
 summary:
   - >-
     Data Engineer with a mathematics background and four years of experience building
-    and optimizing enterprise data platforms. I design data warehouses, develop batch and
-    real-time ETL pipelines, and model complex business data, including SAP modules
-    (CO, MM, WM and SD).
+    and optimizing data platforms. My experience spans designing data warehouses, developing
+    batch and real-time data pipelines (ETL and ELT), modelling complex business data,
+    including SAP modules (CO, MM, WM and SD), and fine-tuning NLP models that turn
+    unstructured text into reliable data.
   - >-
-    I work across both sides of the data stack: enterprise BI with SSIS, SSAS and Power BI,
-    and modern tooling with Apache Airflow, BigQuery, Elasticsearch and Golang. What drives me
-    is enabling data-driven decisions in large-scale, business-critical environments.
+    I have worked across both sides of the data stack: enterprise BI with SSIS, SSAS and
+    Power BI, and modern tooling with Apache Airflow, ClickHouse, Redshift, BigQuery and
+    Golang. What drives me is enabling data-driven decisions in large-scale,
+    business-critical environments.
 
 contact:
   email: audri.rayi@gmail.com
@@ -34,21 +36,45 @@ focus:
   - title: Modern data pipelines
     description: >-
       Batch and event-driven pipelines orchestrated with Apache Airflow and Golang,
-      on PostgreSQL, BigQuery and Elasticsearch.
-    tools: [Apache Airflow, Python, Golang, BigQuery, Elasticsearch]
-  - title: Modelling & mathematics
+      on PostgreSQL, BigQuery, Elasticsearch, ClickHouse and Redshift.
+    tools: [Apache Airflow, Python, Golang, BigQuery, Elasticsearch, ClickHouse, Redshift]
+  - title: Modelling, mathematics & NLP
     description: >-
-      Dimensional modelling for fast, trustworthy analysis, grounded in a mathematics
-      degree focused on modelling dynamic systems.
-    tools: [Dimensional modelling, Statistics, dbt]
+      Dimensional models for fast, trustworthy analysis and fine-tuned language models
+      that read unstructured text, grounded in a mathematics degree focused on modelling
+      dynamic systems.
+    tools: [Dimensional modelling, Statistics, IndoBERT, PyTorch]
 
 experience:
+  - role: Senior Data Engineer
+    company: Lion Parcel
+    employment: Contract
+    start: Oct 2026
+    end: Present
+    highlights:
+      - >-
+        Fine-tuned an IndoBERT language model that reads informal Indonesian chat messages to
+        recognise orders and the products in them (intent classification and named-entity
+        recognition), improving it release by release with carefully labelled data and
+        testing on real conversations.
+      - >-
+        Built and scaled the AI extraction service with FastAPI, Celery and Redis, pairing
+        the in-house model with an LLM fallback, and tuned concurrency, caching and timeouts
+        to run reliably on lean production infrastructure.
+      - >-
+        Built internal web applications with Django that help the data team work faster and
+        with more confidence, including a data validation tool and a pipeline health view
+        that brings Airflow job status into the team's internal portal.
+      - >-
+        Built data processing pipelines with Apache Airflow that move data from operational
+        databases into OLAP warehouses (Amazon Redshift and ClickHouse) via Amazon S3, keeping
+        analytics data fresh and consistent for reporting.
   - role: Data Engineer
     company: Arya Noble (Holding)
     note: Deployed to Genero & Erha Clinic
     employment: Contract
     start: Apr 2025
-    end: Present
+    end: Oct 2026
     highlights:
       - >-
         Developed and maintained ETL pipelines using SSIS and Python to integrate SAP HANA data
@@ -86,13 +112,17 @@ skills:
   - group: Languages
     items: [Python, SQL, Golang, JavaScript]
   - group: Pipelines & orchestration
-    items: [Apache Airflow, SSIS, dbt, Apache Spark]
+    items: [Apache Airflow, SSIS]
   - group: Databases & warehouses
-    items: [PostgreSQL, SQL Server, BigQuery, Elasticsearch, SAP HANA]
+    items: [PostgreSQL, SQL Server, BigQuery, ClickHouse, Redshift, Elasticsearch, SAP HANA]
   - group: BI & modelling
     items: [Power BI, SSAS, Dimensional modelling]
+  - group: Backend & services
+    items: [FastAPI, Django, Celery, Redis]
+  - group: Machine learning & NLP
+    items: [PyTorch, Hugging Face Transformers, IndoBERT, LLM APIs]
   - group: Tooling
-    items: [Git, Docker, Google Apps Script]
+    items: [Git, Docker, Amazon S3, Google Apps Script]
 
 education:
   - title: Bachelor's Degree in Mathematics

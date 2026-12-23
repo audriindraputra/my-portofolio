@@ -1,0 +1,156 @@
+# Hand-written test set for the Kopi Rintik chat model. Never used in training.
+#
+# Format: <intent> <message>, entities marked as [text|LABEL].
+# Written separately from the training templates, with different phrasing and with menu
+# items, variants and times the generator never produces (kopi aren, affogato, cold brew,
+# taro latte, pisang goreng, croffle, tiramisu, susu kedelai, "abis isya", "lusa", ...).
+# Mixed messages carry the intent that needs action: a greeting plus an order is an order.
+
+# --- greeting ---
+greeting  halo kak, selamat pagi
+greeting  hai hai
+greeting  pagiii
+greeting  met siang kak
+greeting  selamat sore, semoga harinya menyenangkan
+greeting  assalamu'alaikum kakak
+greeting  halo kopi rintik
+greeting  punten
+greeting  Halo! 👋
+greeting  yo min
+greeting  hai kakak barista
+greeting  hallo selamat malam
+greeting  pagi min, semangat ya hari ini
+greeting  heyy
+greeting  salam kenal kak
+greeting  gud morning kak
+greeting  hola
+greeting  halo halo
+greeting  assalamualaikum wr wb
+greeting  permisiii kak barista
+greeting  siang
+greeting  hai, apa kabar kak?
+greeting  good evening
+greeting  sugeng enjang
+
+# --- order ---
+order  bolehkah saya memesan?
+order  mau [2 gelas|QTY] [kopi aren|PRODUCT] [less sugar|VARIANT] ya, diambil [jam 3|TIME]
+order  saya ingin memesan [satu|QTY] [affogato|PRODUCT]
+order  kak tolong [cold brew|PRODUCT] [1|QTY] sama [pisang goreng|PRODUCT] [2 porsi|QTY]
+order  aku order [taro latte|PRODUCT] [no sugar|VARIANT] [susu kedelai|VARIANT]
+order  pesan [3|QTY] [vietnam drip|PRODUCT] buat [nanti jam makan siang|TIME]
+order  halo kak, saya mau pesan [es teh leci|PRODUCT] [ukuran sedang|VARIANT]
+order  boleh dibuatkan [latte|PRODUCT] [panas|VARIANT] [dua|QTY]?
+order  saya mau [tiramisu|PRODUCT] [sepotong|QTY] dan [americano|PRODUCT] [tanpa es|VARIANT]
+order  [2|QTY] [kopi susu|PRODUCT] [gak pake es|VARIANT], pickup [abis isya|TIME]
+order  tambah [croffle|PRODUCT] [satu|QTY] lagi ya
+order  nitip [kopi pandan|PRODUCT] [segelas|QTY] dong
+order  bisa siapkan [5 cup|QTY] [americano|PRODUCT] untuk meeting [besok jam 10|TIME]?
+order  mo psn [dalgona|PRODUCT] [large|VARIANT] y
+order  aku ambil [cappuccino|PRODUCT] [double shot|VARIANT] [oat milk|VARIANT] ya
+order  pesanan saya [es kopi susu|PRODUCT] [3|QTY] sama [roti bakar|PRODUCT] [keju|VARIANT]
+order  ok kak jadinya [2|QTY] [matcha latte|PRODUCT] ya, [jam setengah 5|TIME] saya ambil
+order  saya pesen [kopi tubruk|PRODUCT] [satu|QTY], [gulanya dipisah|VARIANT]
+order  min order [selusin|QTY] [donat|PRODUCT] buat [lusa|TIME] bisa?
+order  pengen [es coklat|PRODUCT] yang [manisnya normal|VARIANT]
+order  kak aku mau checkout [banana bread|PRODUCT] [2 slice|QTY]
+order  mau pesan buat [sore ini|TIME]
+order  saya mau [nasi goreng|PRODUCT] [tidak pedas|VARIANT] [1 porsi|QTY]
+order  reorder yang kemarin ya kak, [kopi aren|PRODUCT] [2|QTY]
+order  Halo, mau pesen [affogato|PRODUCT] sama [cheesecake|PRODUCT] ya
+order  bikinin [flat white|PRODUCT] [hot|VARIANT] [sekarang|TIME] bisa kak
+order  [3 gelas|QTY] [thai tea|PRODUCT] [less ice|VARIANT] diantar [30 menit lagi|TIME]
+order  bungkus [pisang goreng|PRODUCT] [sebungkus|QTY] ya
+order  saya pesan seperti biasa
+order  jadi ya kak [cold brew|PRODUCT] [1|QTY]
+order  order dong kak
+order  makasih kak, sekalian tambah [1|QTY] [croissant|PRODUCT] ya
+order  pagi kak, [dua|QTY] [kopi aren|PRODUCT] [hangat|VARIANT] untuk [jam 8|TIME] ya
+order  saya mau [taro latte|PRODUCT] [ukuran kecil|VARIANT] sama [pisang goreng|PRODUCT]
+
+# --- question ---
+question  [affogato|PRODUCT] harganya berapa kak?
+question  [kopi aren|PRODUCT] masih tersedia?
+question  buka sampai jam berapa ya?
+question  [taro latte|PRODUCT] pakai susu apa kak
+question  bisa ganti [susu kedelai|VARIANT] gak?
+question  kalau [ukuran besar|VARIANT] nambah berapa
+question  ada menu yang tidak mengandung kafein?
+question  [cold brew|PRODUCT] sama [vietnam drip|PRODUCT] bedanya apa?
+question  apakah bisa bayar pakai kartu kredit?
+question  hari libur tetap buka?
+question  [pisang goreng|PRODUCT] ready kak?
+question  alamat kedainya dimana ya
+question  berapa lama kalau pesan [croffle|PRODUCT]?
+question  ada diskon buat mahasiswa?
+question  [tiramisu|PRODUCT] mengandung alkohol ga?
+question  apa menu best seller di sini?
+question  wifi ada kak? passwordnya?
+question  kak, [matcha latte|PRODUCT] manis banget gak
+question  bisa antar ke kantor?
+question  tempatnya muat buat 10 orang?
+question  [es teh leci|PRODUCT] pake gula asli?
+question  [dalgona|PRODUCT] ada yang [tanpa gula|VARIANT]?
+question  min ini halal kan?
+question  ada tempat buat kerja ga, colokannya banyak?
+question  [kopi pandan|PRODUCT] itu kayak gimana rasanya
+question  harga [americano|PRODUCT] [large|VARIANT] brp
+question  kapan ada promo lagi?
+question  jam segini masih terima pesanan?
+question  bisa request [extra shot|VARIANT]?
+question  ada pilihan vegan?
+
+# --- complaint ---
+complaint  kok [es kopi susu|PRODUCT]nya kemanisan banget
+complaint  [affogato|PRODUCT] saya sudah cair waktu sampai
+complaint  pesanan saya dari tadi belum juga datang
+complaint  saya minta [no sugar|VARIANT] tapi rasanya manis sekali
+complaint  [pisang goreng|PRODUCT]nya keras dan dingin
+complaint  yang datang [latte|PRODUCT], padahal saya pesan [cold brew|PRODUCT]
+complaint  kurang [1|QTY] [croffle|PRODUCT] kak, saya pesan [3|QTY]
+complaint  [taro latte|PRODUCT]nya encer kayak air
+complaint  kecewa berat, pelayanannya lambat
+complaint  kemasannya rusak, tumpah di jalan
+complaint  admin dari tadi chat saya gak dibalas
+complaint  kok harganya beda sama di menu
+complaint  ada rambut di [tiramisu|PRODUCT] saya 🤢
+complaint  [kopi aren|PRODUCT] hari ini rasanya aneh, gak kayak biasanya
+complaint  pesanan saya salah semua
+complaint  kopinya asam banget, kayak udah lama
+complaint  udah setengah jam nunggu belum dipanggil
+complaint  mas kasirnya kurang ramah
+complaint  sedotannya gak dikasih
+complaint  [vietnam drip|PRODUCT] saya kok cuma setengah gelas
+complaint  toiletnya kotor kak
+complaint  saya udah bayar tapi pesanan dibatalkan
+complaint  [es teh leci|PRODUCT] gak ada lecinya sama sekali
+complaint  kenapa [ukuran besar|VARIANT] tapi gelasnya kecil
+complaint  [croissant|PRODUCT]nya gosong
+complaint  Tolong lebih teliti ya, ini kedua kalinya pesanan saya salah
+complaint  mejanya lengket
+complaint  musiknya terlalu keras
+
+# --- thanks ---
+thanks  makasih banyak kak 🙏
+thanks  terima kasih, sangat membantu
+thanks  oke siap kak, ditunggu
+thanks  thank youu
+thanks  mantap, terima kasih ya
+thanks  trims min
+thanks  oke deh makasih ya
+thanks  siap, terima kasih banyak atas bantuannya
+thanks  [affogato|PRODUCT]nya enak banget, makasih kak
+thanks  makasih, sampai ketemu besok
+thanks  okee makasih kak 😊
+thanks  tengkyu
+thanks  baik kak, terima kasih
+thanks  matur nuwun
+thanks  mantul, thanks
+thanks  thx a lot
+thanks  noted, makasih
+thanks  sip sip
+thanks  terima kasih, pelayanannya ramah sekali
+thanks  makasih ya kak, sukses selalu
+thanks  oke, dadah
+thanks  thanks min, kopinya mantap
+thanks  see you kak

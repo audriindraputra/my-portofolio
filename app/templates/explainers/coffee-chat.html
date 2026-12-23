@@ -1,0 +1,65 @@
+{#- Coffee chat NLP explainer: a replayed chat where every customer message shows the
+    fine-tuned model's intent and entities, then a browser over the whole held-out test
+    set and its scores. All outputs are precomputed by ml/coffee-chat. -#}
+
+<section class="explainer" aria-labelledby="chat-title">
+  <h2 id="chat-title" class="explainer-title">Watch the model read a chat</h2>
+  <p class="muted explainer-lead">A customer chats with <strong>Kopi Rintik</strong>, a coffee shop invented for this project. For each message, the model decides what the customer wants (the <strong>intent</strong>) and marks the details an app needs (the <strong>entities</strong>), then the result becomes a structured record. Select any message to inspect it.</p>
+
+  <aside class="model-note" aria-label="How to read this demo">
+    <p class="model-note-title">This is a trained model, not a list of canned replies</p>
+    <p>The model reads free text: any wording, slang, typos, even menu items it never saw in training. Every message on this page was written <em>after</em> training and kept out of it. This site has no server, so it cannot run the model as you type; what you see are the model's real, stored answers. The source code includes a one-line command that runs it on any sentence.</p>
+  </aside>
+
+  <noscript><p class="dash-message">The chat demo needs JavaScript. The case study below describes the model and its results.</p></noscript>
+
+  <div class="chat-demo" data-chat-demo hidden>
+    <div class="chat-window">
+      <div class="chat-toolbar">
+        <span class="chat-name"><span class="chat-avatar" aria-hidden="true">☕</span> Kopi Rintik <span class="muted">· customer chat</span></span>
+        <div class="chat-actions">
+          <button type="button" data-play aria-pressed="false">Pause</button>
+          <button type="button" data-replay>Replay</button>
+        </div>
+      </div>
+      <ol class="chat-log" data-chat-log aria-label="Chat messages"></ol>
+    </div>
+    <div class="inspector" data-inspector="chat" aria-live="polite"></div>
+  </div>
+</section>
+
+<section class="explainer" aria-labelledby="test-title">
+  <h2 id="test-title" class="explainer-title">Every held-out message, right or wrong</h2>
+  <p class="muted explainer-lead">The model was scored on <span data-test-count>hand-written</span> messages written separately from the training data, with different phrasing and new menu items. Here is all of it, mistakes included.</p>
+
+  <div class="score-row stat-row" data-scores hidden></div>
+
+  <div class="quality-layout" data-quality hidden>
+    <figure class="confusion">
+      <figcaption>
+        <span class="dsl-label">Which intents get mixed up</span>
+        <span class="muted">Rows are the right answer, columns are the model's answer. The diagonal is correct; anything off it is a mistake. Select a mistake to list those messages.</span>
+      </figcaption>
+      <div class="table-scroll">
+        <table class="confusion-table" data-confusion-table></table>
+      </div>
+    </figure>
+    <div class="review-card" data-review-card></div>
+  </div>
+
+  <div class="test-browser" data-test-browser hidden>
+    <div class="test-filters">
+      <div class="scopes" data-intent-filter aria-label="Filter by expected intent"></div>
+      <div class="search-controls">
+        <label class="switch"><input type="checkbox" data-only-misses> Only mistakes</label>
+        <label class="switch"><input type="checkbox" data-only-new> Only new menu items</label>
+        <label class="switch"><input type="checkbox" data-only-review> Only flagged for review</label>
+      </div>
+      <p class="search-summary muted" data-test-summary aria-live="polite"></p>
+    </div>
+    <div class="test-layout">
+      <ul class="test-list" data-test-list aria-label="Test messages"></ul>
+      <div class="inspector" data-inspector="test" aria-live="polite"></div>
+    </div>
+  </div>
+</section>

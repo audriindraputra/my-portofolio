@@ -84,7 +84,18 @@ def test_real_content_builds(build):
     assert "Workflow automation projects" in home
     sheet = (out / "projects" / "sheet-automation" / "index.html").read_text(encoding="utf-8")
     assert "data-sheet-demo" in sheet
-    scripts = ("review-search.js", "review-search-data.js", "scenarios.js", "sheet-automation.js")
+    nlp = (out / "projects" / "coffee-chat-nlp" / "index.html").read_text(encoding="utf-8")
+    assert "data-chat-demo" in nlp and "data-test-browser" in nlp and "data-confusion-table" in nlp
+    assert "not a list of canned replies" in nlp
+    assert "Machine learning projects" in home
+    scripts = (
+        "review-search.js",
+        "review-search-data.js",
+        "scenarios.js",
+        "sheet-automation.js",
+        "coffee-chat.js",
+        "coffee-chat-data.js",
+    )
     for script in scripts:
         assert (out / "static" / "js" / "explainers" / script).is_file(), script
 
