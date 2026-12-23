@@ -8,7 +8,7 @@
   <h1>{{ site.name }}</h1>
   <p class="lead">{{ site.tagline }}</p>
   <div class="actions">
-    <a class="button" href="#experience">See my work</a>
+    <a class="button" href="{{ '#projects' if projects else '#experience' }}">See my work</a>
     <a class="button button-ghost" href="#contact">Get in touch</a>
   </div>
 </section>
@@ -53,11 +53,11 @@
   <h2 id="projects-title">Projects</h2>
   {% for kind, pages in project_groups %}
   <section class="project-group" aria-labelledby="kind-{{ loop.index }}">
-    <h3 id="kind-{{ loop.index }}" class="project-group-title">{{ kind }} projects <span class="muted">{{ pages|length }}</span></h3>
+    <h3 id="kind-{{ loop.index }}" class="project-group-title">{{ kind }} projects <span class="count">{{ pages|length }} project{{ 's' if pages|length != 1 }}</span></h3>
     <div class="cards">
       {% for page in pages %}
+      {# The group title already names the kind, so the card does not repeat it. #}
       <article class="card card-link">
-        <p class="eyebrow">{{ page.kind }}</p>
         <h4><a href="{{ url_for('site.project', slug=page.path) }}">{{ page.title }}</a></h4>
         <p>{{ page.summary }}</p>
         {{ project_stack(page) }}

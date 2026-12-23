@@ -140,3 +140,44 @@ def test_no_phone_number_is_published(build):
     for file in out.rglob("*"):
         if file.suffix in (".html", ".xml", ".txt", ".json"):
             assert not phone.search(file.read_text(encoding="utf-8")), file.name
+
+
+class ScriptAudit(HTMLParser):
+    """Collects what the Content-Security-Policy has to allow on a page."""
+
+    def __init__(self):
+        super().__init__()
+        self.csp: str | None = None
+        self.inline_scripts = 0
+        self.inline_styles: list[str] = []
+        self.event_handlers: list[str] = []
+
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        if tag == "meta" and attrs.get("http-equiv") == "Content-Security-Policy":
+            self.csp = attrs.get("content")
+        if tag == "script" and not attrs.get("src"):
+            self.inline_scripts += 1
+        if tag == "style":
+            self.inline_styles.append("<style>")
+        if "style" in attrs:
+            self.inline_styles.append(f"<{tag} style=...>")
+        self.event_handlers += [f"<{tag} {name}=...>" for name in attrs if name.startswith("on")]
+
+
+def test_every_page_has_a_strict_content_security_policy(build):
+    """Pages carry a CSP that refuses inline code, and nothing on them needs it."""
+    out = build(PROJECT_ROOT / "content")
+
+    pages = list(out.rglob("*.html"))
+    assert pages
+    for page in pages:
+        audit = ScriptAudit()
+        audit.feed(page.read_text(encoding="utf-8"))
+        name = page.relative_to(out)
+        assert audit.csp, f"{name}: no Content-Security-Policy"
+        assert "script-src 'self'" in audit.csp and "'unsafe-inline'" not in audit.csp, name
+        assert "object-src 'none'" in audit.csp, name
+        assert audit.inline_scripts == 0, f"{name}: inline <script> would be blocked"
+        assert not audit.inline_styles, f"{name}: {audit.inline_styles} would be blocked"
+        assert not audit.event_handlers, f"{name}: {audit.event_handlers} would be blocked"

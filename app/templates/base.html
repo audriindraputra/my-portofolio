@@ -3,6 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  {# GitHub Pages cannot send security headers, so the policy is set here. Everything the
+     site loads comes from its own origin; inline scripts and styles are refused, which
+     blocks injected <script> or style= markup even if some ever reached a page. #}
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
   {% set page_title %}{% block title %}{{ site.name }} · {{ site.role }}{% endblock %}{% endset %}
   {% set page_description %}{% block description %}{{ site.tagline }}{% endblock %}{% endset %}
   <title>{{ page_title }}</title>
@@ -19,13 +24,7 @@
   <meta name="color-scheme" content="light dark">
   <link rel="icon" href="{{ url_for('static', filename='img/favicon.svg') }}" type="image/svg+xml">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
-  {# Apply a saved theme before first paint so the page never flashes the wrong colours. #}
-  <script>
-    try {
-      const theme = localStorage.getItem("theme");
-      if (theme) document.documentElement.dataset.theme = theme;
-    } catch (_) {}
-  </script>
+  <script src="{{ url_for('static', filename='js/theme-init.js') }}"></script>
   <script src="{{ url_for('static', filename='js/main.js') }}" defer></script>
   {% block scripts %}{% endblock %}
 </head>

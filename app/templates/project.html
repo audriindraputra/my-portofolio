@@ -33,6 +33,10 @@
   {% endif %}
 
   <div class="container">
+    {# Mark where the interactive part ends and the written case study begins. #}
+    {% if page.dashboard or page.explainer %}
+    <p class="part-divider" role="separator"><span>Case study</span></p>
+    {% endif %}
     <div class="prose">
       {{ page.html|safe }}
     </div>
