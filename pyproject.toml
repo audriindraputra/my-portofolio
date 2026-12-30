@@ -1,5 +1,5 @@
 [project]
-name = "my-portofolio"
+name = "my-portfolio"
 version = "0.1.0"
 description = "Personal portfolio of Muhammad Audri Indraputra, built with Flask and frozen to static HTML."
 readme = "README.md"

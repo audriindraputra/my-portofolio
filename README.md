@@ -1,4 +1,4 @@
-# my-portofolio
+# my-portfolio
 
 Personal portfolio of Muhammad Audri Indraputra, Data Engineer.
 
@@ -23,10 +23,10 @@ uv run flask --app app run --debug       # live preview at http://localhost:5000
 
 Content edits show up on browser refresh; Python changes restart the server automatically.
 
-To check the exact production build, including the `/my-portofolio/` path prefix:
+To check the exact production build, including the `/my-portfolio/` path prefix:
 
 ```bash
-uv run python freeze.py --serve          # http://localhost:8000/my-portofolio/
+uv run python freeze.py --serve          # http://localhost:8000/my-portfolio/
 ```
 
 ## Editing content
