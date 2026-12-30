@@ -11,6 +11,7 @@ glance:
   problem: "Points, spam checks and predictions had to follow each user action within seconds, without slowing the app."
   my_part: "Worked in the data team that owned the service, end to end."
   solution: "A Go service reads events from RabbitMQ and writes the results; scheduled Airflow jobs correct anything it missed."
+preview_alt: "Architecture diagram: RabbitMQ queues feed a Go service, which writes to three databases."
 
 ## The problem
 

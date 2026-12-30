@@ -11,6 +11,7 @@ glance:
   problem: "People search fast and misspell, across posts, outlets, users and promos, and results had to stay quick as data grew."
   my_part: "Owned the Elasticsearch side: index design, data freshness and search logic."
   solution: "Search-shaped indices with typo tolerance and synonyms, updated in real time and refreshed on a schedule."
+preview_alt: "Outlets found for the word nasgor, the most relevant first."
 
 ## The problem
 

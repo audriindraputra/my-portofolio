@@ -1,11 +1,11 @@
-title: Market coverage & white-space analysis
+title: Market coverage and expansion opportunities
 kind: Dashboard
 summary: A Power BI report on how much of the outlet market is already a customer and which cities hold the remaining opportunity, rebuilt for the web on synthetic data.
 stack: [SQL Server, Excel, SSAS, DAX, Power BI]
 rebuild_stack: [Python, DuckDB, SQL, JavaScript]
 date: 2026-11-03
 dashboard: market-coverage
-card_summary: "Shows how much of the outlet market already buys, and which cities to expand into next."
+card_summary: "Shows what share of outlets are already customers, and which cities to expand into next."
 card_stack: [SQL Server, Excel, SSAS, Power BI]
 glance:
   problem: "The commercial team needed to know how much of the market was already buying and where to expand next."

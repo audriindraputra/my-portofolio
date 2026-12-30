@@ -4,6 +4,7 @@
 name: Muhammad Audri Indraputra
 role: Data Engineer
 location: Bekasi, Indonesia
+work_setup: Remote, hybrid or on-site in Jakarta and Bekasi
 tagline: >-
   I build the pipelines, warehouses and dashboards that turn raw business data into
   reliable analytics, plus machine learning models that read text.
@@ -20,8 +21,35 @@ summary:
 contact:
   email: audri.rayi@gmail.com
   linkedin: https://www.linkedin.com/in/muhammadaudri
+  # Link to the CV (https://...). Remove the # and paste the link to show the "Download CV"
+  # buttons at the top and bottom of the home page. The CV must not contain a phone number.
+  # cv: https://drive.google.com/file/d/FILE_ID/view
   # Hidden for now; remove the # to show the GitHub button in the contact section again.
   # github: https://github.com/audriindraputra
+
+# The moving pipelines at the top of the home page. `project` is the case study a row opens,
+# and its kind sets the row's colour.
+pipelines:
+  - source: SAP and Excel data
+    processing: SSIS
+    storage: SQL Server, SSAS
+    result: Power BI dashboards
+    project: warehouse
+  - source: App events
+    processing: RabbitMQ, Go
+    storage: PostgreSQL, BigQuery
+    result: Points, spam checks
+    project: realtime-events
+  - source: Chat messages
+    processing: IndoBERT
+    storage: Intent, order details
+    result: Structured orders
+    project: coffee-chat-nlp
+  - source: Spreadsheet rows
+    processing: Apps Script, Airflow
+    storage: PostgreSQL
+    result: Published vouchers
+    project: sheet-automation
 
 focus:
   - title: Data pipelines
@@ -42,6 +70,7 @@ focus:
       in a mathematics degree.
     tools: [Elasticsearch, PostgreSQL, Django, FastAPI, IndoBERT, PyTorch]
 
+# Put **double asterisks** round the few words a reader should catch when skimming.
 experience:
   - role: Senior Data Engineer
     company: Lion Parcel
@@ -50,20 +79,20 @@ experience:
     end: Present
     highlights:
       - >-
-        Fine-tuned an IndoBERT language model that reads informal Indonesian chat messages to
+        **Fine-tuned an IndoBERT language model** that reads informal Indonesian chat messages to
         recognise orders and the products in them (intent classification and named-entity
         recognition), improving it release by release with carefully labelled data and
         testing on real conversations.
       - >-
-        Built and scaled the AI extraction service with FastAPI, Celery and Redis, pairing
+        **Built and scaled the AI extraction service** with FastAPI, Celery and Redis, pairing
         the in-house model with an LLM fallback, and tuned concurrency, caching and timeouts
         to run reliably on lean production infrastructure.
       - >-
-        Built internal web applications with Django that help the data team work faster and
+        **Built internal web applications with Django** that help the data team work faster and
         with more confidence, including a data validation tool and a pipeline health view
         that brings Airflow job status into the team's internal portal.
       - >-
-        Built data processing pipelines with Apache Airflow that move data from operational
+        **Built data processing pipelines with Apache Airflow** that move data from operational
         databases into OLAP warehouses (Amazon Redshift and ClickHouse) via Amazon S3, keeping
         analytics data fresh and consistent for reporting.
   - role: Data Engineer
@@ -74,13 +103,13 @@ experience:
     end: Oct 2026
     highlights:
       - >-
-        Developed and maintained ETL pipelines using SSIS and Python to integrate SAP HANA data
+        **Developed and maintained ETL pipelines** using SSIS and Python to integrate SAP HANA data
         from CO, MM, WM and SD modules, along with Excel-based sources, into SQL Server.
       - >-
-        Designed and implemented dimensional models (fact and dimension tables) and deployed them
+        **Designed and implemented dimensional models** (fact and dimension tables) and deployed them
         in SSAS, including cube relationships and measures for multidimensional analysis.
       - >-
-        Built interactive Power BI dashboards for cost, inventory and sales insights, enabling
+        **Built interactive Power BI dashboards** for cost, inventory and sales insights, enabling
         data-driven decision-making across business units.
   - role: Data Engineer
     company: Horego
@@ -90,17 +119,17 @@ experience:
     end: Mar 2025
     highlights:
       - >-
-        Built and orchestrated batch and real-time ETL pipelines using Apache Airflow (Python) and
+        **Built and orchestrated batch and real-time ETL pipelines** using Apache Airflow (Python) and
         Golang, supporting both scheduled and event-driven workflows.
       - >-
-        Designed and tuned databases and search across PostgreSQL, BigQuery and Elasticsearch,
+        **Designed and tuned databases and search** across PostgreSQL, BigQuery and Elasticsearch,
         from indexing strategies and query performance to search logic in Query DSL.
       - >-
-        Built Google Sheets and Apps Script tools that let non-technical teams trigger workflows
+        **Built Google Sheets and Apps Script tools** that let non-technical teams trigger workflows
         safely, and delivered reporting datasets used for day-to-day decisions.
 
 skills:
-  - group: Languages
+  - group: Programming languages
     items: [Python, SQL, Golang, JavaScript]
   - group: Pipelines & orchestration
     items: [Apache Airflow, SSIS]
@@ -114,6 +143,8 @@ skills:
     items: [PyTorch, Hugging Face Transformers, IndoBERT, LLM APIs]
   - group: Tooling
     items: [Git, Docker, Amazon S3, Google Apps Script]
+  - group: Spoken languages
+    items: [Indonesian (native), English (conversational)]
 
 education:
   - title: Bachelor's Degree in Mathematics

@@ -20,9 +20,15 @@
   <meta property="og:site_name" content="{{ site.name }}">
   <meta property="og:title" content="{{ page_title }}">
   <meta property="og:description" content="{{ page_description }}">
-  <meta name="twitter:card" content="summary">
+  {# The picture shown when a link is shared; it must be an absolute address. #}
+  <meta property="og:image" content="{{ url_for('static', filename='img/share.png', _external=True) }}">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="{{ site.name }}, {{ site.role }}">
+  <meta name="twitter:card" content="summary_large_image">
   <meta name="color-scheme" content="light dark">
   <link rel="icon" href="{{ url_for('static', filename='img/favicon.svg') }}" type="image/svg+xml">
+  <link rel="preload" href="{{ url_for('static', filename='fonts/archivo.woff2') }}" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
   <script src="{{ url_for('static', filename='js/theme-init.js') }}"></script>
   <script src="{{ url_for('static', filename='js/main.js') }}" defer></script>
@@ -36,9 +42,9 @@
       <a class="brand" href="{{ url_for('site.index') }}">{{ site.name }}</a>
       <ul class="nav-links">
         {% set home = url_for('site.index') %}
-        <li><a href="{{ home }}#about">About</a></li>
-        <li><a href="{{ home }}#experience">Experience</a></li>
         {% if projects %}<li><a href="{{ home }}#projects">Projects</a></li>{% endif %}
+        <li><a href="{{ home }}#experience">Experience</a></li>
+        <li><a href="{{ home }}#about">About</a></li>
         <li><a href="{{ home }}#skills">Skills</a></li>
         <li><a href="{{ home }}#contact">Contact</a></li>
       </ul>

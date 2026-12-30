@@ -15,26 +15,47 @@
 {% endif %}
 {%- endmacro %}
 
-{# A project card on the home page: a short version; the full stack is on the project page. #}
-{% macro project_card(page) -%}
-{# What a visitor gets on the project page, shown at the bottom of the card. #}
-{% set cta = {
-  'Dashboard': 'Explore dashboard',
+{# What a visitor gets on the project page: the wording of every link to it. #}
+{% macro project_cta(page) -%}
+{{ {
+  'Dashboard': 'Explore the dashboard',
   'Machine learning': 'See the model at work',
   'Search engine': 'Try the search',
   'Workflow automation': 'Try the demo',
-} %}
-<article class="card card-link">
-  <p class="eyebrow">{{ page.kind }}</p>
-  <h4><a href="{{ url_for('site.project', slug=page.path) }}">{{ page.title }}</a></h4>
-  <p>{{ page.card_summary or page.summary }}</p>
-  {{ tags(page.card_stack or page.stack[:4]) }}
-  {# The title link already names the card for screen readers. #}
-  <div class="card-foot" aria-hidden="true">
-    <span class="card-cta">
-      {{ cta.get(page.kind, 'See how it works' if page.dashboard or page.explainer else 'Read the case study') }}
-      <span class="card-arrow">→</span>
-    </span>
+}.get(page.kind, 'See how it works' if page.dashboard or page.explainer else 'Read the case study') }}
+{%- endmacro %}
+
+{# A featured project: a picture of its interactive part beside a short text. There is one
+   picture per theme, and CSS shows the one that matches. #}
+{% macro project_feature(page) -%}
+<article class="feature {{ page.kind|kind_class }}" data-project-card>
+  {% if page.preview_alt %}
+  <div class="feature-preview">
+    {% for theme in ('light', 'dark') %}
+    <img class="for-{{ theme }}" src="{{ url_for('static', filename='img/previews/' ~ page.path ~ '-' ~ theme ~ '.webp') }}" alt="{{ page.preview_alt }}" width="1200" height="750" loading="lazy" decoding="async">
+    {% endfor %}
+  </div>
+  {% endif %}
+  <div class="feature-text">
+    <p class="kind">{{ page.kind }}</p>
+    <h4><a href="{{ url_for('site.project', slug=page.path) }}">{{ page.title }}</a></h4>
+    <p class="feature-summary">{{ page.card_summary or page.summary }}</p>
+    <p class="tools">{{ (page.card_stack or page.stack[:4])|join(', ') }}</p>
+    {# The title link already names the card for screen readers. #}
+    <p class="cta" aria-hidden="true">{{ project_cta(page) }} <span class="arrow">→</span></p>
   </div>
 </article>
+{%- endmacro %}
+
+{# Every other project: one line in a list, quick to scan. #}
+{% macro project_row(page) -%}
+<li class="more-row {{ page.kind|kind_class }}" data-project-card>
+  <p class="kind">{{ page.kind }}</p>
+  <h4><a href="{{ url_for('site.project', slug=page.path) }}">{{ page.title }}</a></h4>
+  <div class="more-about">
+    <p>{{ page.card_summary or page.summary }}</p>
+    <p class="tools">{{ (page.card_stack or page.stack[:4])|join(', ') }}</p>
+  </div>
+  <p class="cta" aria-hidden="true"><span class="cta-label">{{ project_cta(page) }}</span> <span class="arrow">→</span></p>
+</li>
 {%- endmacro %}

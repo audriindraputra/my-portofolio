@@ -11,6 +11,7 @@ glance:
   problem: "Chat orders are short, informal and full of typos, and someone has to read and retype every one."
   my_part: "Everything: the data, labels, training, evaluation and this demo."
   solution: "One fine-tuned IndoBERT model reads both the intent and the order details, and flags unsure messages for a person."
+preview_alt: "Customer chat messages with the products, sizes and quantities the model marked in each one."
 
 ## The problem
 
@@ -171,8 +172,7 @@ The demo above shows every test message and the model's answer, mistakes include
   it and fewer messages wait for a person, but more mistakes slip through.
 - **Stored outputs, not a live model.** This portfolio is static HTML with no server, and
   the model is about 500 MB. Rather than fake it with rules in the browser, the demo
-  replays the real model's outputs on the held-out messages. The source code includes a
-  command that runs the model on any sentence.
+  replays the real model's outputs on the held-out messages.
 
 ## Limits and next steps
 

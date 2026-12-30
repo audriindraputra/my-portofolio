@@ -8,7 +8,11 @@ function currentTheme() {
 
 document.querySelector("[data-theme-toggle]")?.addEventListener("click", () => {
   const next = currentTheme() === "dark" ? "light" : "dark";
-  root.dataset.theme = next;
+  const apply = () => (root.dataset.theme = next);
+  const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // Fade between themes where the browser can; otherwise switch at once.
+  if (document.startViewTransition && !calm) document.startViewTransition(apply);
+  else apply();
   try {
     localStorage.setItem("theme", next);
   } catch (_) {
@@ -51,92 +55,109 @@ if (main && "ResizeObserver" in window) {
   }).observe(main, { childList: true, subtree: true });
 }
 
+// ---------- Copy the email address ----------
+// Shown only where the clipboard works; the mailto link beside it always does.
+for (const button of document.querySelectorAll("[data-copy]")) {
+  if (!navigator.clipboard) continue;
+  const label = button.textContent;
+  button.hidden = false;
+  button.setAttribute("aria-live", "polite");
+  button.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(button.dataset.copy);
+      button.textContent = "Address copied";
+    } catch (_) {
+      button.textContent = "Copy failed, please select it";
+    }
+    setTimeout(() => (button.textContent = label), 2500);
+  });
+}
+
+// ---------- Where am I ----------
+// Marks the link of the section being read, in the main menu and in a case study's list.
+function trackSections(links) {
+  const bySection = new Map();
+  for (const link of links) {
+    if (!link.hash || link.pathname !== window.location.pathname) continue;
+    const section = document.getElementById(link.hash.slice(1));
+    if (section) bySection.set(section, link);
+  }
+  if (!bySection.size) return;
+  const sections = [...bySection.keys()].sort((a, b) =>
+    a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1,
+  );
+  let queued = false;
+  const update = () => {
+    queued = false;
+    const line = window.innerHeight * 0.35;
+    const atEnd = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
+    // The last section whose top has passed the reading line, or the last one at the very end.
+    const current = atEnd
+      ? sections.at(-1)
+      : sections.findLast((section) => section.getBoundingClientRect().top <= line);
+    for (const [section, link] of bySection) link.classList.toggle("is-active", section === current);
+  };
+  window.addEventListener(
+    "scroll",
+    () => {
+      if (!queued) requestAnimationFrame(update);
+      queued = true;
+    },
+    { passive: true },
+  );
+  update();
+}
+trackSections(document.querySelectorAll(".nav-links a"));
+trackSections(document.querySelectorAll(".toc a"));
+
 // ---------- Motion ----------
-// Everything below is decoration: with JavaScript off, or with "reduce motion" on,
-// the page simply shows all content at once.
+// Decoration only: with JavaScript off, or "reduce motion" on, everything is simply there.
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-// The header gets a shadow once the page scrolls under it.
-const header = document.querySelector(".site-header");
-if (header) {
-  const onScroll = () => header.classList.toggle("is-scrolled", window.scrollY > 8);
-  window.addEventListener("scroll", onScroll, { passive: true });
-  onScroll();
-}
-
-// Blocks fade up as they scroll into view. Anything already on screen when the page
-// loads is never hidden, so nothing flickers and a failed script hides nothing.
-const REVEAL = [
-  ".section > h2",
-  ".section > p",
-  ".section .cards > *",
-  ".timeline-item",
-  ".project-group-title",
-  ".skills > div",
-  ".entry",
-  ".contact .actions",
-  ".part-divider",
-  ".project-end",
-  ".prose > *",
-  ".explainer",
-  ".dash-page",
-].join(", ");
-
 if (!reduceMotion && "IntersectionObserver" in window) {
-  const observer = new IntersectionObserver(
-    (entries) => {
-      let order = 0;
-      for (const entry of entries) {
-        if (!entry.isIntersecting) continue;
-        const el = entry.target;
-        observer.unobserve(el);
-        // Blocks that arrive together appear one after another.
-        el.style.setProperty("--reveal-delay", `${Math.min(order++, 5) * 80}ms`);
-        el.classList.add("is-revealed");
-        // Hand control back to the element's own transitions (e.g. card hover).
-        // transitionend bubbles, so ignore the ones from child elements.
-        const done = (event) => {
-          if (event.target !== el || event.propertyName !== "opacity") return;
-          el.removeEventListener("transitionend", done);
-          el.classList.remove("reveal", "is-revealed");
-          el.style.removeProperty("--reveal-delay");
-        };
-        el.addEventListener("transitionend", done);
-      }
-    },
-    { rootMargin: "0px 0px -8% 0px", threshold: 0.08 },
-  );
-  for (const el of document.querySelectorAll(REVEAL)) {
-    if (el.getBoundingClientRect().top < window.innerHeight) continue;
-    el.classList.add("reveal");
-    observer.observe(el);
+  // The moving pipelines rest while off screen, and stop for good when the visitor asks.
+  const flows = document.querySelector("[data-flows]");
+  const pause = flows?.querySelector("[data-flows-pause]");
+  if (pause) {
+    let stopped = false;
+    let visible = true;
+    const apply = () => flows.classList.toggle("is-paused", stopped || !visible);
+    pause.hidden = false;
+    pause.addEventListener("click", () => {
+      stopped = !stopped;
+      pause.textContent = stopped ? "Play animation" : "Pause animation";
+      apply();
+    });
+    new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      apply();
+    }).observe(flows);
   }
-}
 
-// On the home page, the menu marks the section being read.
-const navLinks = new Map();
-for (const link of document.querySelectorAll(".nav-links a")) {
-  const id = link.hash.slice(1);
-  const section = id && link.pathname === window.location.pathname && document.getElementById(id);
-  if (section) navLinks.set(section, link);
-}
-if (navLinks.size && "IntersectionObserver" in window) {
-  const links = [...navLinks.values()];
-  const mark = (active) => {
-    for (const link of links) link.classList.toggle("is-active", link === active);
-  };
-  const atBottom = () =>
-    window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
-  const spy = new IntersectionObserver(
+  // Project pictures slide into their tray the first time they are seen.
+  const arrivals = new IntersectionObserver(
     (entries) => {
-      for (const entry of entries) {
-        if (entry.isIntersecting && !atBottom()) mark(navLinks.get(entry.target));
+      for (const { isIntersecting, target } of entries) {
+        if (!isIntersecting) continue;
+        arrivals.unobserve(target);
+        target.classList.add("is-arriving");
+        target.classList.remove("is-waiting");
+        setTimeout(() => target.classList.remove("is-arriving"), 1000);
       }
     },
-    // A section counts as "being read" when it crosses the upper middle of the screen.
-    { rootMargin: "-35% 0px -60% 0px" },
+    { threshold: 0.25 },
   );
-  for (const section of navLinks.keys()) spy.observe(section);
-  // The last section is too short to reach that band, so the page bottom marks it.
-  window.addEventListener("scroll", () => atBottom() && mark(links.at(-1)), { passive: true });
+  for (const tray of document.querySelectorAll(".feature-preview")) {
+    if (tray.getBoundingClientRect().top < window.innerHeight) continue;
+    tray.classList.add("is-waiting");
+    arrivals.observe(tray);
+  }
+
+  // The clicked project's title travels to the heading of the page it opens.
+  for (const card of document.querySelectorAll("[data-project-card]")) {
+    card.addEventListener("click", () => {
+      for (const other of document.querySelectorAll("[data-project-card] h4")) other.style.viewTransitionName = "";
+      card.querySelector("h4").style.viewTransitionName = "project-title";
+    });
+  }
 }

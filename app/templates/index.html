@@ -1,75 +1,133 @@
 {% extends "base.html" %}
 
-{% from "_macros.html" import tags, project_card %}
+{% from "_macros.html" import project_feature, project_row %}
+
+{# The line between two stages; each <i> is one moving record. #}
+{% macro track(style, records) -%}
+<span class="flow-track {{ style }}"><span class="visually-hidden"> to </span>{% for _ in range(records) %}<i></i>{% endfor %}</span>
+{%- endmacro %}
 
 {% block content %}
-<section class="hero container">
-  <p class="eyebrow">{{ site.role }} · {{ site.location }}</p>
-  <h1>{{ site.name }}</h1>
-  <p class="lead">{{ site.tagline }}</p>
-  <div class="actions">
-    <a class="button" href="{{ '#projects' if projects else '#experience' }}">See my work</a>
-    <a class="button button-ghost" href="#contact">Get in touch</a>
+{% set current = site.experience|selectattr('end', 'equalto', 'Present')|first %}
+<section class="hero">
+  <div class="container">
+    <div class="hero-intro">
+      <div>
+        <p class="hero-role">{{ site.role }}, {{ site.location }}</p>
+        <h1>{{ site.name }}</h1>
+        <p class="hero-tagline">{{ site.tagline }}</p>
+        <div class="actions">
+          <a class="button" href="{{ '#projects' if projects else '#experience' }}">See my work</a>
+          {% if site.contact.cv %}<a class="button button-ghost" href="{{ site.contact.cv }}" rel="noopener" target="_blank">Download CV</a>{% endif %}
+          <a class="button button-ghost" href="#contact">Get in touch</a>
+        </div>
+      </div>
+      <dl class="facts">
+        {% if current %}<div><dt>Now</dt><dd><strong>{{ current.role }}</strong> at {{ current.company }}</dd></div>{% endif %}
+        <div><dt>Before</dt><dd>{{ site.experience|rejectattr('end', 'equalto', 'Present')|map(attribute='company')|join(', ') }}</dd></div>
+        {% if site.education %}<div><dt>Degree</dt><dd>{{ site.education[0].title }}, {{ site.education[0].school }}</dd></div>{% endif %}
+        {% if site.work_setup %}<div><dt>Work setup</dt><dd>{{ site.work_setup }}</dd></div>{% endif %}
+      </dl>
+    </div>
+
+    {# Each row is a real pipeline: loose dots go into processing and leave as even squares. #}
+    {% if site.pipelines %}
+    <section class="flows" aria-labelledby="flows-title" data-flows>
+      <div class="flows-head">
+        <h2 id="flows-title">Pipelines I have built</h2>
+        <p>Select one to open the project behind it.</p>
+        <button type="button" class="flows-pause" data-flows-pause hidden>Pause animation</button>
+      </div>
+      <div class="flow flow-labels" aria-hidden="true">
+        <span>Source</span><span></span><span>Processing</span><span></span><span>Stored as</span><span></span><span>Result</span>
+      </div>
+      <ol>
+        {% for flow in site.pipelines %}
+        {% set page = projects|selectattr('path', 'equalto', flow.project)|first %}
+        {% if page %}
+        <li>
+          <a class="flow {{ page.kind|kind_class }}" href="{{ url_for('site.project', slug=page.path) }}">
+            <span class="flow-source">{{ flow.source }}</span>
+            {{ track('is-raw', 6) }}
+            <span class="flow-process">{{ flow.processing }}</span>
+            {{ track('is-clean', 3) }}
+            <span class="flow-store">{{ flow.storage }}</span>
+            {{ track('is-clean', 3) }}
+            <span class="flow-result">{{ flow.result }}</span>
+          </a>
+        </li>
+        {% endif %}
+        {% endfor %}
+      </ol>
+    </section>
+    {% endif %}
   </div>
 </section>
 
-<section id="about" class="section container" aria-labelledby="about-title">
-  <h2 id="about-title">About</h2>
-  {% for paragraph in site.summary %}<p>{{ paragraph }}</p>{% endfor %}
-
-  {% if site.focus %}
-  <div class="cards">
-    {% for area in site.focus %}
-    <article class="card">
-      <h3>{{ area.title }}</h3>
-      <p>{{ area.description }}</p>
-      {{ tags(area.tools) }}
-    </article>
-    {% endfor %}
+{% if projects %}
+<section id="projects" class="section container" aria-labelledby="projects-title">
+  <header class="section-head">
+    <h2 id="projects-title">Projects</h2>
+    <p>Each one opens a live dashboard, demo or walkthrough, followed by the written case study. Dashboards run on synthetic data.</p>
+  </header>
+  {% if featured_projects %}
+  <h3 class="visually-hidden">Featured projects</h3>
+  <div class="features">
+    {% for page in featured_projects %}{{ project_feature(page) }}{% endfor %}
   </div>
   {% endif %}
+  {% if other_projects %}
+  <h3 class="more-title">{{ 'More projects' if featured_projects else 'All projects' }}</h3>
+  <ul class="more">
+    {% for page in other_projects %}{{ project_row(page) }}{% endfor %}
+  </ul>
+  {% endif %}
 </section>
+{% endif %}
 
 <section id="experience" class="section container" aria-labelledby="experience-title">
-  <h2 id="experience-title">Experience</h2>
-  <ol class="timeline">
+  <header class="section-head"><h2 id="experience-title">Experience</h2></header>
+  <ol class="jobs">
     {% for job in site.experience %}
-    <li class="timeline-item{% if job.end == 'Present' %} is-current{% endif %}">
-      <div class="timeline-head">
-        <h3>{{ job.role }} <span class="muted">· {{ job.company }}</span></h3>
-        <p class="dates">{{ job.start }} – {{ job.end }}{% if job.employment %} · {{ job.employment }}{% endif %}</p>
+    <li class="job{% if job.end == 'Present' %} is-current{% endif %}">
+      <div class="job-head">
+        <h3>{{ job.company }}</h3>
+        <p class="job-role">{{ job.role }}</p>
+        <p class="job-meta">{{ job.start }} – {{ job.end }}<br>{% if job.employment %}{{ job.employment }}{% endif %}</p>
+        {% if job.note %}<p class="job-meta">{{ job.note }}</p>{% endif %}
       </div>
-      {% if job.note %}<p class="muted">{{ job.note }}</p>{% endif %}
       <ul>
-        {% for item in job.highlights %}<li>{{ item }}</li>{% endfor %}
+        {% for item in job.highlights %}<li>{{ item|emphasise }}</li>{% endfor %}
       </ul>
     </li>
     {% endfor %}
   </ol>
 </section>
 
-{% if projects %}
-<section id="projects" class="section container" aria-labelledby="projects-title">
-  <h2 id="projects-title">Projects</h2>
-  <p class="section-lead">Each project opens an interactive page (a live dashboard, demo or walkthrough) followed by the written case study. Dashboards run on synthetic data.</p>
-  {% for title, pages in [('Featured projects', featured_projects), ('More projects', other_projects)] if pages %}
-  <section class="project-group" aria-labelledby="projects-{{ loop.index }}">
-    <h3 id="projects-{{ loop.index }}" class="project-group-title">{{ title if featured_projects else 'All projects' }}</h3>
-    <div class="cards{% if pages is sameas featured_projects %} cards-featured{% endif %}">
-      {% for page in pages %}{{ project_card(page) }}{% endfor %}
-    </div>
-  </section>
-  {% endfor %}
+<section id="about" class="section container" aria-labelledby="about-title">
+  <header class="section-head"><h2 id="about-title">About</h2></header>
+  <div class="about-text">
+    {% for paragraph in site.summary %}<p>{{ paragraph }}</p>{% endfor %}
+  </div>
+  {% if site.focus %}
+  <div class="focus">
+    {% for area in site.focus %}
+    <article>
+      <h3>{{ area.title }}</h3>
+      <p>{{ area.description }}</p>
+    </article>
+    {% endfor %}
+  </div>
+  {% endif %}
 </section>
-{% endif %}
 
 <section id="skills" class="section container" aria-labelledby="skills-title">
-  <h2 id="skills-title">Skills</h2>
+  <header class="section-head"><h2 id="skills-title">Skills</h2></header>
   <dl class="skills">
     {% for group in site.skills %}
     <div>
       <dt>{{ group.group }}</dt>
-      <dd>{{ tags(group['items']) }}</dd>
+      <dd>{{ group['items']|join(', ') }}</dd>
     </div>
     {% endfor %}
   </dl>
@@ -77,26 +135,30 @@
 
 {% if site.education %}
 <section id="education" class="section container" aria-labelledby="education-title">
-  <h2 id="education-title">Education</h2>
-  {% for entry in site.education %}
-  <article class="entry">
-    <div class="timeline-head">
-      <h3>{{ entry.title }} <span class="muted">· {{ entry.school }}</span></h3>
-      <p class="dates">{{ entry.start }} – {{ entry.end }}</p>
-    </div>
-    <p>{{ entry.detail }}</p>
-  </article>
-  {% endfor %}
+  <header class="section-head"><h2 id="education-title">Education</h2></header>
+  <div class="schools">
+    {% for entry in site.education %}
+    <article>
+      <h3>{{ entry.title }}</h3>
+      <p class="job-meta">{{ entry.school }}<br>{{ entry.start }} – {{ entry.end }}</p>
+      <p>{{ entry.detail }}</p>
+    </article>
+    {% endfor %}
+  </div>
 </section>
 {% endif %}
 
-<section id="contact" class="section container contact" aria-labelledby="contact-title">
-  <h2 id="contact-title">Contact</h2>
-  <p>Happy to talk about data engineering, collaborations or opportunities. The fastest way to reach me is email.</p>
-  <div class="actions">
-    <a class="button" href="mailto:{{ site.contact.email }}">{{ site.contact.email }}</a>
-    {% if site.contact.linkedin %}<a class="button button-ghost" href="{{ site.contact.linkedin }}" rel="me noopener" target="_blank">LinkedIn</a>{% endif %}
-    {% if site.contact.github %}<a class="button button-ghost" href="{{ site.contact.github }}" rel="me noopener" target="_blank">GitHub</a>{% endif %}
+<section id="contact" class="contact" aria-labelledby="contact-title">
+  <div class="container">
+    <h2 id="contact-title">Happy to talk about data engineering, collaborations or opportunities.</h2>
+    <p>The fastest way to reach me is email.</p>
+    <div class="actions">
+      <a class="button" href="mailto:{{ site.contact.email }}">{{ site.contact.email }}</a>
+      <button type="button" class="button button-ghost" data-copy="{{ site.contact.email }}" hidden>Copy address</button>
+      {% if site.contact.cv %}<a class="button button-ghost" href="{{ site.contact.cv }}" rel="noopener" target="_blank">Download CV</a>{% endif %}
+      {% if site.contact.linkedin %}<a class="button button-ghost" href="{{ site.contact.linkedin }}" rel="me noopener" target="_blank">LinkedIn</a>{% endif %}
+      {% if site.contact.github %}<a class="button button-ghost" href="{{ site.contact.github }}" rel="me noopener" target="_blank">GitHub</a>{% endif %}
+    </div>
   </div>
 </section>
 {% endblock %}

@@ -1,16 +1,16 @@
-title: "Manufacturing: orders, machines and returns"
+title: "Manufacturing: orders, machines and material returns"
 kind: Dashboard
 summary: "A thirteen-page Power BI report on a cosmetics factory, rebuilt for the web on synthetic data as three parts: process orders, machines and returns of leftover material to the warehouse."
 stack: [SAP HANA, SSIS, SQL Server, SSAS, DAX, Power BI]
 rebuild_stack: [Python, DuckDB, SQL, JavaScript]
 date: 2026-11-07
 dashboard: manufacturing
-card_summary: "Follows process orders, machine use and returned materials in a cosmetics factory."
+card_summary: "Tracks production orders, machine use and leftover materials sent back to the warehouse."
 card_stack: [SAP HANA, SSIS, SSAS, Power BI]
 glance:
   problem: "Production management needed to see late orders, busy machines and overdue returns in one report."
   my_part: "Built the Power BI report at work, then the Python and SQL pipeline and dashboard for this web version."
-  solution: "Three dashboard parts on synthetic data: process orders, machines and returns."
+  solution: "Three dashboard parts on synthetic data: process orders, machines and material returns."
 
 ## The problem
 

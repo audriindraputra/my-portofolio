@@ -20,6 +20,9 @@ def load_site() -> dict:
     missing = [key for key in SITE_REQUIRED_KEYS if not site.get(key)]
     if missing:
         raise ValueError(f"{path}: missing required keys: {', '.join(missing)}")
+    cv = site["contact"].get("cv")
+    if cv and not str(cv).startswith("https://"):
+        raise ValueError(f"{path}: 'contact.cv' must be a link that starts with https://")
     return site
 
 
@@ -40,6 +43,13 @@ def validate_project(page: Page) -> None:
         raise ValueError(f"{source}: 'date' must be written as YYYY-MM-DD")
     if not isinstance(page.meta.get("featured", 0), int):
         raise ValueError(f"{source}: 'featured' must be a number, its position on the home page")
+    if page.meta.get("preview_alt"):
+        for theme in ("light", "dark"):
+            picture = f"img/previews/{page.path}-{theme}.webp"
+            if not (Path(current_app.static_folder) / picture).is_file():
+                raise ValueError(
+                    f"{source}: 'preview_alt' needs app/static/{picture} (see tools/previews.py)"
+                )
     glance = page.meta.get("glance")
     if glance is not None and not (
         isinstance(glance, dict) and all(glance.get(key) for key in GLANCE_FIELDS)

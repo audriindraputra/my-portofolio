@@ -138,7 +138,7 @@ function h(tag, props = {}, ...children) {
   const el = document.createElement(tag);
   for (const [k, v] of Object.entries(props)) {
     if (k === "class") el.className = v;
-    else if (k === "style") Object.assign(el.style, v);
+    else if (k === "style") for (const [name, value] of Object.entries(v)) el.style.setProperty(name, value);
     else el.setAttribute(k, v);
   }
   for (const child of children) if (child != null) el.append(child);

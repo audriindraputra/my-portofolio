@@ -46,9 +46,21 @@ project's card (e.g. `Dashboard`, `Data pipeline`).
 Optional fields shape how a project is presented:
 
 - `featured: 1` puts it under *Featured projects*, in that position; the rest follow, newest first.
-- `card_summary` and `card_stack` are the short text and tags on the home page card. Without
-  them the card uses `summary` and the first four tools of `stack`.
-- `glance` (`problem`, `my_part`, `solution`) fills the *At a glance* box on the project page.
+- `preview_alt` describes the project's picture on the home page. The picture itself comes in
+  two files, `app/static/img/previews/<slug>-light.webp` and `<slug>-dark.webp` (1200 × 750).
+  `tools/previews.py` takes them from the running site; run it again when a demo changes. It
+  also takes `app/static/img/share.png`, the picture shown when a link to the site is shared.
+- `card_summary` and `card_stack` are the short text and tools on the home page. Without
+  them the home page uses `summary` and the first four tools of `stack`.
+- `glance` (`problem`, `my_part`, `solution`) fills the three columns at the top of the project page.
+
+In `content/site.yaml`, `contact.cv` is the link behind the *Download CV* buttons, which stay
+hidden without it. `pipelines` lists the moving rows at the top of the home page, each with
+the `project` (slug) it opens, and `**double asterisks**` in an experience highlight mark the
+words to emphasise.
+
+The typeface is Archivo, served from `app/static/fonts/` under the SIL Open Font License (its
+text is in the same folder). Nothing is loaded from another site.
 
 A case study can carry one interactive part above its text:
 
@@ -64,11 +76,11 @@ under the same name as the case study's `dashboard` field:
 
 | Pipeline | Case study |
 |---|---|
-| `pipelines/market_coverage/` | *Market coverage & white-space analysis* |
+| `pipelines/market_coverage/` | *Market coverage and expansion opportunities* |
 | `pipelines/internal_audit/` | *Internal audit performance* |
 | `pipelines/procurement/` | *Supplier delivery performance (OTIF)* |
 | `pipelines/forecast/` | *Production forecast accuracy* |
-| `pipelines/manufacturing/` | *Manufacturing: orders, machines and returns* |
+| `pipelines/manufacturing/` | *Manufacturing: orders, machines and material returns* |
 | `pipelines/warehouse/` | *Warehouse: stock, batches, operations and reservations* |
 
 ```

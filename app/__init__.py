@@ -1,15 +1,22 @@
 import datetime as dt
+import re
 from pathlib import Path
 
 from flask import Flask
 from flask_flatpages import FlatPages
 from flask_frozen import Freezer
+from markupsafe import Markup, escape
 
 from . import config
 from .content import load_site, published_projects, split_featured
 from .routes import bp
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
+
+
+def emphasise(text: str) -> Markup:
+    """Turn **key phrases** in site.yaml into <strong>; everything else is escaped."""
+    return Markup(re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", str(escape(text))))
 
 
 def create_app(overrides: dict | None = None) -> Flask:
@@ -19,7 +26,7 @@ def create_app(overrides: dict | None = None) -> Flask:
         FREEZER_BASE_URL=config.SITE_URL,
         FREEZER_DESTINATION=PROJECT_ROOT / "build",
         FLATPAGES_EXTENSION=".md",
-        FLATPAGES_MARKDOWN_EXTENSIONS=["fenced_code", "tables"],
+        FLATPAGES_MARKDOWN_EXTENSIONS=["fenced_code", "tables", "toc"],
         # Re-read changed files on every request so edits show up without a restart.
         FLATPAGES_AUTO_RELOAD=True,
         # Surface content errors (e.g. a broken project file) as-is when freezing,
@@ -40,6 +47,9 @@ def create_app(overrides: dict | None = None) -> Flask:
             yield "site.project", {"slug": page.path}
 
     app.register_blueprint(bp)
+    app.add_template_filter(emphasise)
+    # "Data pipeline" -> "kind-data-pipeline", the class that carries a project's colour.
+    app.add_template_filter(lambda kind: "kind-" + kind.lower().replace(" ", "-"), "kind_class")
 
     @app.context_processor
     def inject_content():

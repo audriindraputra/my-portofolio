@@ -78,11 +78,22 @@ def test_real_content_builds(build):
     assert 'data-explainer="realtime-events"' in explainer
     assert (out / "static" / "js" / "explainers" / "realtime-events.js").is_file()
     home = (out / "index.html").read_text(encoding="utf-8")
-    # Featured projects lead the page, in the order their front matter gives.
+    # Every pipeline in the hero opens its project.
+    site = yaml.safe_load((PROJECT_ROOT / "content" / "site.yaml").read_text(encoding="utf-8"))
+    hero, projects = home.split('id="projects"')
+    assert site["pipelines"]
+    for flow in site["pipelines"]:
+        assert f"projects/{flow['project']}/" in hero, flow["project"]
+    # Featured projects lead the list, in the order their front matter gives, with pictures.
     featured = ["realtime-events", "warehouse", "coffee-chat-nlp", "review-search"]
-    positions = [home.index(f"projects/{slug}/") for slug in featured]
+    positions = [projects.index(f"projects/{slug}/") for slug in featured]
     assert positions == sorted(positions)
-    assert positions[-1] < home.index("More projects") < home.index("projects/sheet-automation/")
+    more = projects.index("More projects")
+    assert positions[-1] < more < projects.index("projects/sheet-automation/")
+    for slug in featured:
+        for theme in ("light", "dark"):
+            assert (out / "static" / "img" / "previews" / f"{slug}-{theme}.webp").is_file(), slug
+    assert (out / "static" / "fonts" / "archivo.woff2").is_file()
     search = (out / "projects" / "review-search" / "index.html").read_text(encoding="utf-8")
     assert "data-playground" in search and "data-scenarios" in search
     sheet = (out / "projects" / "sheet-automation" / "index.html").read_text(encoding="utf-8")
@@ -91,8 +102,9 @@ def test_real_content_builds(build):
     assert "data-chat-demo" in nlp and "data-test-browser" in nlp and "data-confusion-table" in nlp
     assert "not a list of canned replies" in nlp
     # Every project card says it can be opened, and what the visitor will find there.
-    assert home.count('class="card-cta"') == home.count('class="card card-link"')
-    assert "Explore dashboard" in home and "See the model at work" in home
+    published = len(list((out / "projects").glob("*/index.html")))
+    assert projects.count("data-project-card") == projects.count('class="cta"') == published
+    assert "Explore the dashboard" in home and "See the model at work" in home
     # Every project page opens with a summary and ends with somewhere to go next.
     for page in (out / "projects").glob("*/index.html"):
         html = page.read_text(encoding="utf-8")
@@ -141,6 +153,51 @@ def test_project_with_missing_fields_fails_the_build(build, content_dir):
 
     with pytest.raises(ValueError, match=r"broken\.md: missing front matter fields: kind, summary"):
         build(content_dir)
+
+
+def test_project_without_its_preview_picture_fails_the_build(build, content_dir):
+    project = PUBLISHED_PROJECT.replace("date:", "preview_alt: A picture\ndate:")
+    (content_dir / "projects" / "demo.md").write_text(project, encoding="utf-8")
+
+    with pytest.raises(ValueError, match=r"demo\.md: 'preview_alt' needs"):
+        build(content_dir)
+
+
+def test_emphasis_in_site_content_is_escaped(build, content_dir):
+    site_file = content_dir / "site.yaml"
+    site = yaml.safe_load(site_file.read_text(encoding="utf-8"))
+    site["experience"][0]["highlights"] = ["**Built <b>it</b>** & shipped"]
+    site_file.write_text(yaml.safe_dump(site), encoding="utf-8")
+
+    home = (build(content_dir) / "index.html").read_text(encoding="utf-8")
+    assert "<strong>Built &lt;b&gt;it&lt;/b&gt;</strong> &amp; shipped" in home
+
+
+def test_cv_button_appears_only_with_a_link(build, content_dir):
+    site_file = content_dir / "site.yaml"
+    site = yaml.safe_load(site_file.read_text(encoding="utf-8"))
+    site["contact"].pop("cv", None)
+    site_file.write_text(yaml.safe_dump(site), encoding="utf-8")
+    assert "Download CV" not in (build(content_dir) / "index.html").read_text(encoding="utf-8")
+
+    site["contact"]["cv"] = "https://example.com/cv"
+    site_file.write_text(yaml.safe_dump(site), encoding="utf-8")
+    home = (build(content_dir) / "index.html").read_text(encoding="utf-8")
+    assert home.count('href="https://example.com/cv"') == home.count("Download CV") == 2
+
+    site["contact"]["cv"] = "cv.pdf"
+    site_file.write_text(yaml.safe_dump(site), encoding="utf-8")
+    with pytest.raises(ValueError, match="must be a link"):
+        build(content_dir)
+
+
+def test_shared_links_show_a_picture(build):
+    out = build(PROJECT_ROOT / "content")
+
+    assert (out / "static" / "img" / "share.png").is_file()
+    tag = f'<meta property="og:image" content="{BASE_URL}static/img/share.png">'
+    for page in out.rglob("*.html"):
+        assert tag in page.read_text(encoding="utf-8"), page.relative_to(out)
 
 
 def test_site_yaml_missing_section_fails_the_build(build, content_dir):
