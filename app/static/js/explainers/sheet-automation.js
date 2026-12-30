@@ -68,7 +68,9 @@ function init(root) {
       ...rows.map((row, i) => {
         const select = h("select", { "aria-label": `Job status for ${row.code}` }, ...STATUSES.map((s) => h("option", { value: s }, s || "—")));
         select.value = row.status;
-        // Running and finished rows are locked: the sheet only lets you queue new work.
+        // A person can only queue a row or clear it; the job sets the other statuses.
+        for (const option of select.options) option.disabled = option.value !== "" && option.value !== "to do";
+        // A running row is locked until the job has finished with it.
         select.disabled = row.status === "running";
         select.addEventListener("change", () => {
           row.status = select.value;

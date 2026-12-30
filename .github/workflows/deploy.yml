@@ -22,7 +22,8 @@ jobs:
       - uses: actions/checkout@v7
 
       # Installs uv; uv then reads .python-version and fetches that Python.
-      - uses: astral-sh/setup-uv@v10
+      # This action only publishes full version tags; a short one like v10 does not exist.
+      - uses: astral-sh/setup-uv@v10.4.2
 
       - name: Install dependencies
         run: uv sync --locked
