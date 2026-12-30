@@ -200,8 +200,8 @@ a:hover { text-decoration-thickness: 2px; }
   padding: 0.8rem 0.75rem;
   border-top: 1px solid var(--night-line);
   color: var(--night-text);
-  text-decoration: none;
-  transition: background-color 0.2s, opacity 0.2s;
+  line-height: 1.35;
+  text-wrap: balance;
 }
 .flow-labels { padding-block: 0 0.4rem; border: 0; color: var(--night-muted); font-size: 0.85rem; }
 .flow-source { color: var(--night-muted); }
@@ -212,13 +212,9 @@ a:hover { text-decoration-thickness: 2px; }
   color: var(--kind-night);
   font-weight: 650;
   text-align: center;
-  transition: background-color 0.2s, color 0.2s;
 }
 .flow-labels span:nth-child(3) { text-align: center; }
 .flow-result { font-weight: 650; }
-a.flow:hover { background: color-mix(in srgb, var(--kind-night) 9%, transparent); }
-a.flow:hover .flow-process, a.flow:focus-visible .flow-process { background: var(--kind-night); color: var(--night); }
-.flows ol:hover a.flow:not(:hover) { opacity: 0.55; }
 
 .flow-track { position: relative; height: 1.75rem; overflow: hidden; container-type: inline-size; }
 .flow-track::before {

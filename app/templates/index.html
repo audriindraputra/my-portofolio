@@ -30,12 +30,12 @@
       </dl>
     </div>
 
-    {# Each row is a real pipeline: loose dots go into processing and leave as even squares. #}
+    {# Each row sums up one kind of pipeline and is not a link: no single project covers it. Loose dots go into processing and leave as even squares. #}
     {% if site.pipelines %}
     <section class="flows" aria-labelledby="flows-title" data-flows>
       <div class="flows-head">
         <h2 id="flows-title">Pipelines I have built</h2>
-        <p>Select one to open the project behind it.</p>
+        <p>Across my work and personal projects.</p>
         <button type="button" class="flows-pause" data-flows-pause hidden>Pause animation</button>
       </div>
       <div class="flow flow-labels" aria-hidden="true">
@@ -43,20 +43,15 @@
       </div>
       <ol>
         {% for flow in site.pipelines %}
-        {% set page = projects|selectattr('path', 'equalto', flow.project)|first %}
-        {% if page %}
-        <li>
-          <a class="flow {{ page.kind|kind_class }}" href="{{ url_for('site.project', slug=page.path) }}">
-            <span class="flow-source">{{ flow.source }}</span>
-            {{ track('is-raw', 6) }}
-            <span class="flow-process">{{ flow.processing }}</span>
-            {{ track('is-clean', 3) }}
-            <span class="flow-store">{{ flow.storage }}</span>
-            {{ track('is-clean', 3) }}
-            <span class="flow-result">{{ flow.result }}</span>
-          </a>
+        <li class="flow {{ flow.kind|kind_class }}">
+          <span class="flow-source">{{ flow.source }}</span>
+          {{ track('is-raw', 6) }}
+          <span class="flow-process">{{ flow.processing }}</span>
+          {{ track('is-clean', 3) }}
+          <span class="flow-store">{{ flow.storage }}</span>
+          {{ track('is-clean', 3) }}
+          <span class="flow-result">{{ flow.result }}</span>
         </li>
-        {% endif %}
         {% endfor %}
       </ol>
     </section>

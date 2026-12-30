@@ -27,29 +27,29 @@ contact:
   # Hidden for now; remove the # to show the GitHub button in the contact section again.
   # github: https://github.com/audriindraputra
 
-# The moving pipelines at the top of the home page. `project` is the case study a row opens,
-# and its kind sets the row's colour.
+# The moving pipelines at the top of the home page, a summary of all the work. `kind` sets a
+# row's colour, as it does for projects. \u00a0 is a space that never breaks a line.
 pipelines:
-  - source: SAP and Excel data
-    processing: SSIS
-    storage: SQL Server, SSAS
-    result: Power BI dashboards
-    project: warehouse
+  - source: Databases, SAP, Excel, vendor APIs
+    processing: "SSIS, Airflow (ETL\u00a0/\u00a0ELT)"
+    storage: Relational databases, OLAP warehouses
+    result: Dashboards, reports
+    kind: Dashboard
   - source: App events
     processing: RabbitMQ, Go
-    storage: PostgreSQL, BigQuery
-    result: Points, spam checks
-    project: realtime-events
+    storage: SQL and NoSQL databases
+    result: "Real-time validation and\u00a0analytics"
+    kind: Data pipeline
   - source: Chat messages
     processing: IndoBERT
     storage: Intent, order details
     result: Structured orders
-    project: coffee-chat-nlp
-  - source: Spreadsheet rows
-    processing: Apps Script, Airflow
-    storage: PostgreSQL
-    result: Published vouchers
-    project: sheet-automation
+    kind: Machine learning
+  - source: Application data
+    processing: Go, Airflow
+    storage: Elasticsearch
+    result: In-app search
+    kind: Search engine
 
 focus:
   - title: Data pipelines
@@ -103,8 +103,9 @@ experience:
     end: Oct 2026
     highlights:
       - >-
-        **Developed and maintained ETL pipelines** using SSIS and Python to integrate SAP HANA data
-        from CO, MM, WM and SD modules, along with Excel-based sources, into SQL Server.
+        **Developed and maintained ETL pipelines** using SSIS, Python and SQL Server stored
+        procedures to integrate SAP HANA data from CO, MM, WM and SD modules, along with
+        Excel-based sources, into SQL Server.
       - >-
         **Designed and implemented dimensional models** (fact and dimension tables) and deployed them
         in SSAS, including cube relationships and measures for multidimensional analysis.

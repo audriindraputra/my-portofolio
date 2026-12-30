@@ -78,12 +78,13 @@ def test_real_content_builds(build):
     assert 'data-explainer="realtime-events"' in explainer
     assert (out / "static" / "js" / "explainers" / "realtime-events.js").is_file()
     home = (out / "index.html").read_text(encoding="utf-8")
-    # Every pipeline in the hero opens its project.
+    # The pipelines in the hero sum up all the work: every row is shown, none is a link.
     site = yaml.safe_load((PROJECT_ROOT / "content" / "site.yaml").read_text(encoding="utf-8"))
     hero, projects = home.split('id="projects"')
     assert site["pipelines"]
     for flow in site["pipelines"]:
-        assert f"projects/{flow['project']}/" in hero, flow["project"]
+        assert f'class="flow kind-{flow["kind"].lower().replace(" ", "-")}"' in hero, flow["kind"]
+    assert "projects/" not in hero.split("data-flows")[1]
     # Featured projects lead the list, in the order their front matter gives, with pictures.
     featured = ["realtime-events", "warehouse", "coffee-chat-nlp", "review-search"]
     positions = [projects.index(f"projects/{slug}/") for slug in featured]

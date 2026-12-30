@@ -62,9 +62,9 @@ SHARE_CSS = """
 .hero-intro { display: block !important; }
 .hero-role { font-size: 34px !important; }
 .hero h1 { max-width: none; font-size: 88px !important; }
-.flows { margin-top: 38px !important; }
+.flows { margin-top: 32px !important; }
 .flow { grid-template-columns: 250px 1fr 250px 1fr 290px !important; }
-.flow { padding: 15px 0 !important; font-size: 27px !important; }
+.flow { padding: 9px 0 !important; font-size: 24px !important; line-height: 1.25 !important; }
 """
 
 

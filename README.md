@@ -55,9 +55,9 @@ Optional fields shape how a project is presented:
 - `glance` (`problem`, `my_part`, `solution`) fills the three columns at the top of the project page.
 
 In `content/site.yaml`, `contact.cv` is the link behind the *Download CV* buttons, which stay
-hidden without it. `pipelines` lists the moving rows at the top of the home page, each with
-the `project` (slug) it opens, and `**double asterisks**` in an experience highlight mark the
-words to emphasise.
+hidden without it. `pipelines` lists the moving rows at the top of the home page, a
+summary of all the work rather than links; `kind` sets a row's colour. `**Double asterisks**` in
+an experience highlight mark the words to emphasise.
 
 The typeface is Archivo, served from `app/static/fonts/` under the SIL Open Font License (its
 text is in the same folder). Nothing is loaded from another site.

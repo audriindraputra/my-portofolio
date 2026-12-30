@@ -1,11 +1,11 @@
 title: Real-time event processing for a rewards app
 kind: Data pipeline
-summary: An event-driven Go service on RabbitMQ that turns user actions into predictions, spam checks and points within seconds, with Airflow reconciliation as the safety net.
+summary: An event-driven Go service on RabbitMQ that validates user actions and updates points within seconds, with Airflow reconciliation as the safety net.
 stack: [Go, RabbitMQ, PostgreSQL, Elasticsearch, BigQuery, Airflow]
 date: 2026-11-20
 explainer: realtime-events
 featured: 1
-card_summary: "Turns user actions into predictions, spam checks and points within seconds, with a batch job that repairs anything missed."
+card_summary: "Validates user actions and updates points within seconds, with a batch job that repairs anything missed."
 card_stack: [Go, RabbitMQ, PostgreSQL, Airflow]
 glance:
   problem: "Points, spam checks and predictions had to follow each user action within seconds, without slowing the app."
@@ -59,8 +59,9 @@ The diagram above is drawn from that system. Names and numbers in it are illustr
 - **Clear ownership of the models.** Gender prediction and spam rules belong to the Data
   Science team behind their own API. The data service only calls it, so either side can
   change without the other.
-- **Batched loads to BigQuery.** Reports do not need second-by-second freshness, so results
-  are loaded in batches rather than streamed row by row.
+- **Batched loads to BigQuery.** Fresh results are ready to query in PostgreSQL and
+  Elasticsearch within seconds. Scheduled reports do not need that, so BigQuery is loaded
+  in batches.
 
 ## Trade-offs
 

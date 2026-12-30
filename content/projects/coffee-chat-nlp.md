@@ -9,7 +9,7 @@ card_summary: "Reads informal Indonesian chat, works out what the customer wants
 card_stack: [IndoBERT, PyTorch, Transformers, Python]
 glance:
   problem: "Chat orders are short, informal and full of typos, and someone has to read and retype every one."
-  my_part: "Everything: the data, labels, training, evaluation and this demo."
+  my_part: "A personal demo of the kind of NLP work I do professionally, with its own data and model, built with help from AI."
   solution: "One fine-tuned IndoBERT model reads both the intent and the order details, and flags unsure messages for a person."
 preview_alt: "Customer chat messages with the products, sizes and quantities the model marked in each one."
 
