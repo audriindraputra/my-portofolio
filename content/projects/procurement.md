@@ -5,6 +5,12 @@ stack: [SAP HANA, SQL Server, SSAS, DAX, Power BI]
 rebuild_stack: [Python, DuckDB, SQL, JavaScript]
 date: 2026-11-05
 dashboard: procurement
+card_summary: "Shows how reliably suppliers deliver on time and in full, and which order lines to chase."
+card_stack: [SAP HANA, SQL Server, SSAS, Power BI]
+glance:
+  problem: "Late or short deliveries hold up production, and buyers needed to see which suppliers cause them."
+  my_part: "Built the Power BI report at work, then the Python and SQL pipeline and dashboard for this web version."
+  solution: "On-time and in-full rates by month and supplier on synthetic data, down to the order lines to chase."
 
 ## The problem
 

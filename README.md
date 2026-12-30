@@ -40,8 +40,15 @@ uv run python freeze.py --serve          # http://localhost:8000/my-portofolio/
 
 To add a project, copy `content/projects/example-case-study.md`, rename it (the file name
 becomes the URL), fill it in and remove `draft: true`. The build fails with a clear message
-if required fields (`title`, `kind`, `summary`, `stack`, `date`) are missing. `kind` groups the
-projects on the home page (e.g. `Dashboard`, `Data pipeline`); a new kind gets its own group.
+if required fields (`title`, `kind`, `summary`, `stack`, `date`) are missing. `kind` labels the
+project's card (e.g. `Dashboard`, `Data pipeline`).
+
+Optional fields shape how a project is presented:
+
+- `featured: 1` puts it under *Featured projects*, in that position; the rest follow, newest first.
+- `card_summary` and `card_stack` are the short text and tags on the home page card. Without
+  them the card uses `summary` and the first four tools of `stack`.
+- `glance` (`problem`, `my_part`, `solution`) fills the *At a glance* box on the project page.
 
 A case study can carry one interactive part above its text:
 

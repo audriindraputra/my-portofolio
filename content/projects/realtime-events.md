@@ -4,6 +4,13 @@ summary: An event-driven Go service on RabbitMQ that turns user actions into pre
 stack: [Go, RabbitMQ, PostgreSQL, Elasticsearch, BigQuery, Airflow]
 date: 2026-11-20
 explainer: realtime-events
+featured: 1
+card_summary: "Turns user actions into predictions, spam checks and points within seconds, with a batch job that repairs anything missed."
+card_stack: [Go, RabbitMQ, PostgreSQL, Airflow]
+glance:
+  problem: "Points, spam checks and predictions had to follow each user action within seconds, without slowing the app."
+  my_part: "Worked in the data team that owned the service, end to end."
+  solution: "A Go service reads events from RabbitMQ and writes the results; scheduled Airflow jobs correct anything it missed."
 
 ## The problem
 

@@ -236,3 +236,6 @@ __marimo__/
 # Coffee chat model: generated training data and the fine-tuned weights (~500 MB).
 # Both are rebuilt by the commands in ml/coffee-chat/README.md.
 /ml/coffee-chat/artifacts/
+
+# Local scratch scripts and downloaded files (OneDrive tests); not part of the site.
+/test/

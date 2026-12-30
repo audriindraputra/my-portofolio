@@ -78,16 +78,25 @@ def test_real_content_builds(build):
     assert 'data-explainer="realtime-events"' in explainer
     assert (out / "static" / "js" / "explainers" / "realtime-events.js").is_file()
     home = (out / "index.html").read_text(encoding="utf-8")
-    assert "Data pipeline projects" in home and "Search engine projects" in home
+    # Featured projects lead the page, in the order their front matter gives.
+    featured = ["realtime-events", "warehouse", "coffee-chat-nlp", "review-search"]
+    positions = [home.index(f"projects/{slug}/") for slug in featured]
+    assert positions == sorted(positions)
+    assert positions[-1] < home.index("More projects") < home.index("projects/sheet-automation/")
     search = (out / "projects" / "review-search" / "index.html").read_text(encoding="utf-8")
     assert "data-playground" in search and "data-scenarios" in search
-    assert "Workflow automation projects" in home
     sheet = (out / "projects" / "sheet-automation" / "index.html").read_text(encoding="utf-8")
     assert "data-sheet-demo" in sheet
     nlp = (out / "projects" / "coffee-chat-nlp" / "index.html").read_text(encoding="utf-8")
     assert "data-chat-demo" in nlp and "data-test-browser" in nlp and "data-confusion-table" in nlp
     assert "not a list of canned replies" in nlp
-    assert "Machine learning projects" in home
+    # Every project card says it can be opened, and what the visitor will find there.
+    assert home.count('class="card-cta"') == home.count('class="card card-link"')
+    assert "Explore dashboard" in home and "See the model at work" in home
+    # Every project page opens with a summary and ends with somewhere to go next.
+    for page in (out / "projects").glob("*/index.html"):
+        html = page.read_text(encoding="utf-8")
+        assert "At a glance" in html and "Next project" in html, page.parent.name
     scripts = (
         "review-search.js",
         "review-search-data.js",

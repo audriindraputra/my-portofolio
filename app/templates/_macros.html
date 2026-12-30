@@ -14,3 +14,27 @@
 {{ tags(page.stack) }}
 {% endif %}
 {%- endmacro %}
+
+{# A project card on the home page: a short version; the full stack is on the project page. #}
+{% macro project_card(page) -%}
+{# What a visitor gets on the project page, shown at the bottom of the card. #}
+{% set cta = {
+  'Dashboard': 'Explore dashboard',
+  'Machine learning': 'See the model at work',
+  'Search engine': 'Try the search',
+  'Workflow automation': 'Try the demo',
+} %}
+<article class="card card-link">
+  <p class="eyebrow">{{ page.kind }}</p>
+  <h4><a href="{{ url_for('site.project', slug=page.path) }}">{{ page.title }}</a></h4>
+  <p>{{ page.card_summary or page.summary }}</p>
+  {{ tags(page.card_stack or page.stack[:4]) }}
+  {# The title link already names the card for screen readers. #}
+  <div class="card-foot" aria-hidden="true">
+    <span class="card-cta">
+      {{ cta.get(page.kind, 'See how it works' if page.dashboard or page.explainer else 'Read the case study') }}
+      <span class="card-arrow">→</span>
+    </span>
+  </div>
+</article>
+{%- endmacro %}

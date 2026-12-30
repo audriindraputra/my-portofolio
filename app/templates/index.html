@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% from "_macros.html" import tags, project_stack %}
+{% from "_macros.html" import tags, project_card %}
 
 {% block content %}
 <section class="hero container">
@@ -34,7 +34,7 @@
   <h2 id="experience-title">Experience</h2>
   <ol class="timeline">
     {% for job in site.experience %}
-    <li class="timeline-item">
+    <li class="timeline-item{% if job.end == 'Present' %} is-current{% endif %}">
       <div class="timeline-head">
         <h3>{{ job.role }} <span class="muted">· {{ job.company }}</span></h3>
         <p class="dates">{{ job.start }} – {{ job.end }}{% if job.employment %} · {{ job.employment }}{% endif %}</p>
@@ -51,18 +51,12 @@
 {% if projects %}
 <section id="projects" class="section container" aria-labelledby="projects-title">
   <h2 id="projects-title">Projects</h2>
-  {% for kind, pages in project_groups %}
-  <section class="project-group" aria-labelledby="kind-{{ loop.index }}">
-    <h3 id="kind-{{ loop.index }}" class="project-group-title">{{ kind }} projects <span class="count">{{ pages|length }} project{{ 's' if pages|length != 1 }}</span></h3>
-    <div class="cards">
-      {% for page in pages %}
-      {# The group title already names the kind, so the card does not repeat it. #}
-      <article class="card card-link">
-        <h4><a href="{{ url_for('site.project', slug=page.path) }}">{{ page.title }}</a></h4>
-        <p>{{ page.summary }}</p>
-        {{ project_stack(page) }}
-      </article>
-      {% endfor %}
+  <p class="section-lead">Each project opens an interactive page (a live dashboard, demo or walkthrough) followed by the written case study. Dashboards run on synthetic data.</p>
+  {% for title, pages in [('Featured projects', featured_projects), ('More projects', other_projects)] if pages %}
+  <section class="project-group" aria-labelledby="projects-{{ loop.index }}">
+    <h3 id="projects-{{ loop.index }}" class="project-group-title">{{ title if featured_projects else 'All projects' }}</h3>
+    <div class="cards{% if pages is sameas featured_projects %} cards-featured{% endif %}">
+      {% for page in pages %}{{ project_card(page) }}{% endfor %}
     </div>
   </section>
   {% endfor %}
@@ -98,7 +92,7 @@
 
 <section id="contact" class="section container contact" aria-labelledby="contact-title">
   <h2 id="contact-title">Contact</h2>
-  <p>Open to data engineering roles and collaborations. The fastest way to reach me is email.</p>
+  <p>Happy to talk about data engineering, collaborations or opportunities. The fastest way to reach me is email.</p>
   <div class="actions">
     <a class="button" href="mailto:{{ site.contact.email }}">{{ site.contact.email }}</a>
     {% if site.contact.linkedin %}<a class="button button-ghost" href="{{ site.contact.linkedin }}" rel="me noopener" target="_blank">LinkedIn</a>{% endif %}

@@ -5,6 +5,12 @@ stack: [SQL Server, Excel, SSAS, DAX, Power BI]
 rebuild_stack: [Python, DuckDB, SQL, JavaScript]
 date: 2026-11-04
 dashboard: internal-audit
+card_summary: "Tracks whether clinic audits are on plan, what they find, and how fast findings are fixed."
+card_stack: [SQL Server, Excel, SSAS, Power BI]
+glance:
+  problem: "Management wanted to know if audits were on plan, what they found and whether clinics fixed it in time."
+  my_part: "Built the Power BI report at work, then the Python and SQL pipeline and dashboard for this web version."
+  solution: "Three dashboard parts on synthetic data, from audits completed to findings resolved."
 
 ## The problem
 

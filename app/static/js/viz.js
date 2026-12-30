@@ -135,7 +135,7 @@ export function hoverable(target, mark, content) {
 // ---------- chart frame & axes ----------
 export function frame(body, height, margin, label) {
   const width = Math.max(body.clientWidth, 240);
-  const svg = s("svg", { width, height, viewBox: `0 0 ${width} ${height}`, role: "img", "aria-label": label });
+  const svg = s("svg", { width, height, viewBox: `0 0 ${width} ${height}`, role: "group", "aria-label": label });
   body.replaceChildren(svg);
   return {
     svg,
@@ -149,7 +149,7 @@ export function frame(body, height, margin, label) {
 }
 
 export function yAxis(f, ticks, scale, format) {
-  const g = s("g", { class: "axis" });
+  const g = s("g", { class: "axis", "aria-hidden": "true" });
   ticks.forEach((tick, i) => {
     const y = scale(tick);
     g.append(s("line", { x1: f.x, x2: f.x + f.w, y1: y, y2: y, class: i === 0 ? "baseline" : "gridline" }));
@@ -159,7 +159,7 @@ export function yAxis(f, ticks, scale, format) {
 }
 
 export function xLabels(f, labels, position) {
-  const g = s("g", { class: "axis" });
+  const g = s("g", { class: "axis", "aria-hidden": "true" });
   const every = Math.ceil(labels.length / Math.max(1, Math.floor(f.w / 44)));
   labels.forEach((label, i) => {
     if (i % every === 0) g.append(text(position(i), f.y + f.h + 16, label, { anchor: "middle" }));
@@ -194,7 +194,7 @@ export function stackedColumns(body, { labels, titles, series, label, format = f
       g.append(s("path", { d: columnPath(center(i) - barW / 2, y1, barW, segH, isTop ? 4 : 0) }, { fill: se.color }));
     });
     f.svg.append(g);
-    const hit = s("rect", { x: center(i) - band / 2, y: f.y, width: band, height: f.h, class: "hit" });
+    const hit = s("rect", { x: center(i) - band / 2, y: f.y, width: band, height: f.h, class: "hit", role: "img" });
     hit.setAttribute("aria-label", `${titles[i]}: ${format(totals[i])}`);
     hoverable(hit, g, () => ({
       title: titles[i],
@@ -209,7 +209,7 @@ export function stackedColumns(body, { labels, titles, series, label, format = f
 }
 
 export function lineChart(body, { labels, titles, values, color, label, format, seriesLabel = "Coverage", axisFormat = (v) => fmtPct(v, 0), height = 260 }) {
-  const f = frame(body, height, { top: 14, right: 56, bottom: 28, left: 52 }, label);
+  const f = frame(body, height, { top: 24, right: 56, bottom: 28, left: 52 }, label);
   const lo = Math.min(...values);
   const hi = Math.max(...values);
   const pad = Math.max((hi - lo) * 0.25, 0.01);
@@ -219,7 +219,10 @@ export function lineChart(body, { labels, titles, values, color, label, format, 
   yAxis(f, ticks, y, axisFormat);
 
   const points = values.map((v, i) => `${x(i)},${y(v)}`);
-  f.svg.append(s("path", { d: `M${points.join("L")}L${x(values.length - 1)},${f.y + f.h}L${x(0)},${f.y + f.h}Z`, class: "area" }, { fill: color }));
+  // A filled area reads as "amount from zero", so it is drawn only when the axis starts
+  // there. Otherwise the line stands alone and the chart says where its axis starts.
+  if (ticks[0] === 0) f.svg.append(s("path", { d: `M${points.join("L")}L${x(values.length - 1)},${f.y + f.h}L${x(0)},${f.y + f.h}Z`, class: "area" }, { fill: color }));
+  else f.svg.append(text(f.x, 8, `Axis starts at ${axisFormat(ticks[0])}, not zero`));
   f.svg.append(s("path", { d: `M${points.join("L")}`, class: "line" }, { stroke: color }));
 
   const last = values.length - 1;
@@ -229,7 +232,7 @@ export function lineChart(body, { labels, titles, values, color, label, format, 
   // Crosshair: a hairline that snaps to the nearest month, with one tooltip.
   const cross = s("line", { y1: f.y, y2: f.y + f.h, class: "crosshair", visibility: "hidden" });
   const hover = s("circle", { r: 4, class: "dot", visibility: "hidden" }, { fill: color });
-  const overlay = s("rect", { x: f.x - 8, y: f.y, width: f.w + 16, height: f.h, class: "hit", tabindex: 0 });
+  const overlay = s("rect", { x: f.x - 8, y: f.y, width: f.w + 16, height: f.h, class: "hit", role: "img", tabindex: 0 });
   overlay.setAttribute("aria-label", `${label}. Use the arrow keys to read each month.`);
   let index = last;
   const show = (i, event) => {
@@ -290,7 +293,7 @@ export function groupedColumns(body, { labels, series, label, format, height = 2
       g.append(s("path", { d: columnPath(x0, y(v), barW, f.y + f.h - y(v)) }, { fill: se.color }));
     });
     f.svg.append(g);
-    const hit = s("rect", { x: center(i) - band / 2, y: f.y, width: band, height: f.h, class: "hit" });
+    const hit = s("rect", { x: center(i) - band / 2, y: f.y, width: band, height: f.h, class: "hit", role: "img" });
     hit.setAttribute("aria-label", `${name}: ${series.map((se) => `${se.label} ${format(se.values[i] || 0)}`).join(", ")}`);
     hoverable(hit, g, () => ({
       title: name,
@@ -317,7 +320,7 @@ export function rankedBars(body, { rows, color, label, highlight, format, detail
     f.svg.append(g);
     f.svg.append(text(f.x - 10, cy, row.label, { anchor: "end", cls: "category-label" }));
     f.svg.append(text(f.x + w + 6, cy, format(row.value), { cls: "value-label" }));
-    const hit = s("rect", { x: 0, y: cy - rowH / 2, width: f.width, height: rowH, class: "hit" });
+    const hit = s("rect", { x: 0, y: cy - rowH / 2, width: f.width, height: rowH, class: "hit", role: "img" });
     hit.setAttribute("aria-label", `${row.label}: ${format(row.value)}`);
     hoverable(hit, g, () => ({ title: row.label, rows: detail(row) }));
     f.svg.append(hit);
@@ -333,7 +336,7 @@ export function stackedBars(body, { rows, parts, label, highlight }) {
   const ticks = niceTicks(0, Math.max(...totals, 1), 4);
   const top = ticks.at(-1);
   const x = (v) => f.x + (v / top) * f.w;
-  const axis = s("g", { class: "axis" });
+  const axis = s("g", { class: "axis", "aria-hidden": "true" });
   ticks.forEach((tick, i) => {
     axis.append(s("line", { x1: x(tick), x2: x(tick), y1: f.y, y2: f.y + f.h, class: i === 0 ? "baseline" : "gridline" }));
     axis.append(text(x(tick), f.y + f.h + 16, fmtInt(tick), { anchor: "middle" }));
@@ -361,7 +364,7 @@ export function stackedBars(body, { rows, parts, label, highlight }) {
     });
     f.svg.append(g);
     f.svg.append(text(f.x - 10, cy, row.label, { anchor: "end", cls: "category-label" }));
-    const hit = s("rect", { x: 0, y: cy - rowH / 2, width: f.width, height: rowH, class: "hit" });
+    const hit = s("rect", { x: 0, y: cy - rowH / 2, width: f.width, height: rowH, class: "hit", role: "img" });
     hit.setAttribute("aria-label", `${row.label}: ${parts.map((p) => `${row.values[p.key] || 0} ${p.label}`).join(", ")}`);
     hoverable(hit, g, () => ({
       title: row.label,

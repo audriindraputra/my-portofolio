@@ -5,6 +5,12 @@ stack: [Excel, SSIS, SQL Server, SSAS, DAX, Power BI]
 rebuild_stack: [Python, DuckDB, SQL, JavaScript]
 date: 2026-11-06
 dashboard: forecast
+card_summary: "Shows how close the production forecast lands to real sales orders, and which products miss most."
+card_stack: [SSIS, SQL Server, SSAS, Power BI]
+glance:
+  problem: "A forecast that runs high piles up stock, and one that runs low sells out, so planners needed to see where it misses."
+  my_part: "Built the Power BI report at work, then the Python and SQL pipeline and dashboard for this web version."
+  solution: "Accuracy, biggest misses and forecast stability on synthetic data, with the planners' moving average reproduced."
 
 ## The problem
 

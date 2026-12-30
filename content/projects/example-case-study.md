@@ -10,7 +10,8 @@ draft: true
 Template for a project case study. Copy this file, rename it (the file name becomes the URL:
 content/projects/bmkg-pipeline.md -> /projects/bmkg-pipeline/), fill it in and remove
 `draft: true` to publish it. `repo` is optional; title, kind, summary, stack and date are required.
-`kind` groups the projects on the home page, e.g. Dashboard, Data pipeline, Machine learning.
+`kind` labels the project's card, e.g. Dashboard, Data pipeline, Machine learning. Optional
+fields (`featured`, `card_summary`, `card_stack`, `glance`) are described in README.md.
 For a work project rebuilt for this site, `stack` lists the tools of the original and the
 optional `rebuild_stack` lists the tools of the web version; the page shows them apart.
 -->

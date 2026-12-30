@@ -1,10 +1,16 @@
 title: Market coverage & white-space analysis
 kind: Dashboard
-summary: Two pages of a Power BI report from my work, rebuilt for the web on synthetic data with a Python and SQL pipeline behind them.
+summary: A Power BI report on how much of the outlet market is already a customer and which cities hold the remaining opportunity, rebuilt for the web on synthetic data.
 stack: [SQL Server, Excel, SSAS, DAX, Power BI]
 rebuild_stack: [Python, DuckDB, SQL, JavaScript]
 date: 2026-11-03
 dashboard: market-coverage
+card_summary: "Shows how much of the outlet market already buys, and which cities to expand into next."
+card_stack: [SQL Server, Excel, SSAS, Power BI]
+glance:
+  problem: "The commercial team needed to know how much of the market was already buying and where to expand next."
+  my_part: "Built the Power BI report at work, then the Python and SQL pipeline and dashboard for this web version."
+  solution: "Coverage trends and a city map on synthetic data that separates tapped, untapped and unmapped cities."
 
 ## The problem
 

@@ -18,8 +18,25 @@
         {% if page.repo %} · <a href="{{ page.repo }}" rel="noopener" target="_blank">Source code</a>{% endif %}
       </p>
     </header>
+    {% if page.glance %}
+    <section class="glance" aria-labelledby="glance-title">
+      <h2 id="glance-title">At a glance</h2>
+      <dl>
+        <div><dt>Problem</dt><dd>{{ page.glance.problem }}</dd></div>
+        <div><dt>My part</dt><dd>{{ page.glance.my_part }}</dd></div>
+        <div><dt>Solution</dt><dd>{{ page.glance.solution }}</dd></div>
+      </dl>
+      {% if page.dashboard or page.explainer %}
+      <p class="glance-links">
+        <a href="#interactive">{{ 'Explore the dashboard' if page.dashboard else 'Try the interactive part' }}</a>
+        <a href="#case-study">Skip to the case study</a>
+      </p>
+      {% endif %}
+    </section>
+    {% endif %}
   </div>
 
+  {% if page.dashboard or page.explainer %}<div id="interactive"></div>{% endif %}
   {% if page.dashboard %}
   <div class="container-wide">
     {% include "dashboards/" ~ page.dashboard ~ ".html" %}
@@ -35,11 +52,23 @@
   <div class="container">
     {# Mark where the interactive part ends and the written case study begins. #}
     {% if page.dashboard or page.explainer %}
-    <p class="part-divider" role="separator"><span>Case study</span></p>
+    <p id="case-study" class="part-divider" role="separator"><span>Case study</span></p>
     {% endif %}
     <div class="prose">
       {{ page.html|safe }}
     </div>
+    <nav class="project-end" aria-label="Continue">
+      {% if next_page %}
+      <a class="next-project" href="{{ url_for('site.project', slug=next_page.path) }}">
+        <span class="eyebrow">Next project</span>
+        <strong>{{ next_page.title }} <span aria-hidden="true">→</span></strong>
+      </a>
+      {% endif %}
+      <p>
+        <a href="{{ url_for('site.index') }}#projects">All projects</a>
+        <a href="{{ url_for('site.index') }}#contact">Get in touch</a>
+      </p>
+    </nav>
   </div>
 </article>
 {% endblock %}

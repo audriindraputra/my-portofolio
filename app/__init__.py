@@ -6,7 +6,7 @@ from flask_flatpages import FlatPages
 from flask_frozen import Freezer
 
 from . import config
-from .content import load_site, project_groups, published_projects
+from .content import load_site, published_projects, split_featured
 from .routes import bp
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
@@ -43,10 +43,13 @@ def create_app(overrides: dict | None = None) -> Flask:
 
     @app.context_processor
     def inject_content():
+        projects = published_projects()
+        featured, others = split_featured(projects)
         return {
             "site": load_site(),
-            "projects": (projects := published_projects()),
-            "project_groups": project_groups(projects),
+            "projects": projects,
+            "featured_projects": featured,
+            "other_projects": others,
             "current_year": dt.date.today().year,
         }
 

@@ -2,7 +2,7 @@ from pathlib import Path
 
 from flask import Blueprint, Response, abort, current_app, render_template, url_for
 
-from .content import get_pages, published_projects, validate_project
+from .content import get_pages, next_project, published_projects, validate_project
 
 bp = Blueprint("site", __name__)
 
@@ -25,7 +25,7 @@ def project(slug):
             raise FileNotFoundError(
                 f"{data_file} is missing; run `uv run python freeze.py` to build the data"
             )
-    return render_template("project.html", page=page)
+    return render_template("project.html", page=page, next_page=next_project(page))
 
 
 # GitHub Pages serves /404.html for unknown paths, so it is frozen as a normal page.

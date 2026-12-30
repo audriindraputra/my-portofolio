@@ -9,6 +9,7 @@ from flask_flatpages import FlatPages, Page
 
 SITE_REQUIRED_KEYS = ("name", "role", "tagline", "summary", "contact", "experience", "skills")
 PROJECT_REQUIRED_FIELDS = ("title", "kind", "summary", "stack", "date")
+GLANCE_FIELDS = ("problem", "my_part", "solution")
 
 
 def load_site() -> dict:
@@ -32,11 +33,18 @@ def validate_project(page: Page) -> None:
     missing = [field for field in PROJECT_REQUIRED_FIELDS if not page.meta.get(field)]
     if missing:
         raise ValueError(f"{source}: missing front matter fields: {', '.join(missing)}")
-    for field in ("stack", "rebuild_stack"):
+    for field in ("stack", "rebuild_stack", "card_stack"):
         if field in page.meta and not isinstance(page.meta[field], list):
             raise ValueError(f"{source}: '{field}' must be a list, e.g. [Python, Airflow]")
     if not isinstance(page.meta["date"], dt.date):
         raise ValueError(f"{source}: 'date' must be written as YYYY-MM-DD")
+    if not isinstance(page.meta.get("featured", 0), int):
+        raise ValueError(f"{source}: 'featured' must be a number, its position on the home page")
+    glance = page.meta.get("glance")
+    if glance is not None and not (
+        isinstance(glance, dict) and all(glance.get(key) for key in GLANCE_FIELDS)
+    ):
+        raise ValueError(f"{source}: 'glance' needs {', '.join(GLANCE_FIELDS)}")
 
 
 def published_projects() -> list[Page]:
@@ -49,9 +57,18 @@ def published_projects() -> list[Page]:
     return sorted(projects, key=lambda page: page.meta["date"], reverse=True)
 
 
-def project_groups(projects: list[Page]) -> list[tuple[str, list[Page]]]:
-    """Projects grouped by kind (Dashboard, Data pipeline, ...); the newest group first."""
-    groups: dict[str, list[Page]] = {}
-    for page in projects:  # already newest first, so dict order follows the newest project
-        groups.setdefault(page.meta["kind"], []).append(page)
-    return list(groups.items())
+def split_featured(projects: list[Page]) -> tuple[list[Page], list[Page]]:
+    """Featured projects in their `featured` order, then all the others, newest first."""
+    featured = [page for page in projects if page.meta.get("featured")]
+    others = [page for page in projects if not page.meta.get("featured")]
+    return sorted(featured, key=lambda page: page.meta["featured"]), others
+
+
+def next_project(page: Page) -> Page | None:
+    """The project after this one in home page order, wrapping round at the end."""
+    featured, others = split_featured(published_projects())
+    ordered = featured + others
+    if len(ordered) < 2:
+        return None
+    index = [other.path for other in ordered].index(page.path)
+    return ordered[(index + 1) % len(ordered)]

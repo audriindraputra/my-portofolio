@@ -4,6 +4,13 @@ summary: A fine-tuned IndoBERT model that reads informal Indonesian chat message
 stack: [IndoBERT, PyTorch, Hugging Face Transformers, Python]
 date: 2026-12-23
 explainer: coffee-chat
+featured: 3
+card_summary: "Reads informal Indonesian chat, works out what the customer wants, and turns it into a structured order."
+card_stack: [IndoBERT, PyTorch, Transformers, Python]
+glance:
+  problem: "Chat orders are short, informal and full of typos, and someone has to read and retype every one."
+  my_part: "Everything: the data, labels, training, evaluation and this demo."
+  solution: "One fine-tuned IndoBERT model reads both the intent and the order details, and flags unsure messages for a person."
 
 ## The problem
 

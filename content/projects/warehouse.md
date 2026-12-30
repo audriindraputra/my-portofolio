@@ -5,6 +5,13 @@ stack: [SAP HANA, SSIS, SQL Server, SSAS, DAX, Power BI]
 rebuild_stack: [Python, DuckDB, SQL, JavaScript]
 date: 2026-11-10
 dashboard: warehouse
+featured: 2
+card_summary: "Shows which stock no longer moves, which batches expire soon, and whether production gets its materials on time."
+card_stack: [SAP HANA, SSIS, SSAS, Power BI]
+glance:
+  problem: "The warehouse team needed one view of ageing stock, expiring batches, daily tasks and materials owed to production."
+  my_part: "Built the Power BI report at work, then the Python and SQL pipeline and dashboard for this web version."
+  solution: "Four dashboard parts on synthetic data, from inventory health to on-time production reservations."
 
 ## The problem
 

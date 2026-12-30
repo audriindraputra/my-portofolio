@@ -4,6 +4,13 @@ summary: Elasticsearch indices and Query DSL search for a food review app, from 
 stack: [Elasticsearch, Query DSL, Go, PostgreSQL, Airflow]
 date: 2026-11-21
 explainer: review-search
+featured: 4
+card_summary: "Typo-tolerant search across posts, outlets and promos, kept in sync with PostgreSQL."
+card_stack: [Elasticsearch, Query DSL, Go, PostgreSQL]
+glance:
+  problem: "People search fast and misspell, across posts, outlets, users and promos, and results had to stay quick as data grew."
+  my_part: "Owned the Elasticsearch side: index design, data freshness and search logic."
+  solution: "Search-shaped indices with typo tolerance and synonyms, updated in real time and refreshed on a schedule."
 
 ## The problem
 

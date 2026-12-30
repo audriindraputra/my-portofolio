@@ -126,29 +126,101 @@ a:hover { text-decoration-thickness: 2px; }
 }
 .card p { color: var(--muted); font-size: 0.97rem; }
 
-/* The whole card is clickable via the stretched title link. */
-.card-link { position: relative; transition: border-color 0.15s; }
-.card-link:hover { border-color: var(--accent); }
+/* The whole card is clickable via the stretched title link. The outline button in
+   the card footer says so on every device, including touch screens with no hover. */
+.card-link {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  transition: border-color 0.15s, transform 0.15s, box-shadow 0.15s;
+}
 .card-link h4 { margin: 0 0 0.5em; font-size: 1.1rem; line-height: 1.2; }
-.card-link h4 a { color: var(--text); text-decoration: none; }
-.card-link h4 a::after { content: ""; position: absolute; inset: 0; }
-.card .eyebrow { margin-bottom: 0.4rem; }
+.card-link h4 a { color: var(--text); text-decoration: none; transition: color 0.15s; }
+.card-link h4 a::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
 
-/* Projects are grouped by kind (Dashboard, Data pipeline, ...). */
+/* The footer sits at the bottom of the card, so buttons line up across a row. The
+   button is position: relative (for the light sweep), which would paint it above the
+   card's stretched link and swallow the click; pointer-events: none lets the click
+   fall through to the link. */
+.card-foot { margin-top: auto; pointer-events: none; }
+.card-foot::before {
+  content: "";
+  display: block;
+  margin: 1.1rem 0 1rem;
+  border-top: 1px solid var(--border);
+}
+
+/* Shaped like the site's other buttons (not a pill like the skill tags). */
+.card-cta {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  overflow: hidden;
+  padding: 0.5rem 0.95rem;
+  border: 1px solid var(--accent);
+  border-radius: var(--radius);
+  color: var(--accent);
+  font-size: 0.93rem;
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: nowrap;
+  transition: background-color 0.2s, color 0.2s, box-shadow 0.2s;
+}
+/* A light sweeps across the button when the card is hovered or focused. */
+.card-cta::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 30%, rgb(255 255 255 / 0.35) 50%, transparent 70%);
+  transform: translateX(-110%);
+  pointer-events: none;
+}
+/* The arrow nudges forward every few seconds to invite a click. Cards start at
+   slightly different times so a row does not move in lockstep. */
+.card-arrow { display: inline-block; animation: cta-nudge 3s ease-in-out infinite; }
+.cards > :nth-child(3n + 2) .card-arrow { animation-delay: 0.35s; }
+.cards > :nth-child(3n) .card-arrow { animation-delay: 0.7s; }
+@keyframes cta-nudge {
+  0%, 40%, 100% { transform: translateX(0); }
+  12% { transform: translateX(5px); }
+  24% { transform: translateX(0); }
+  32% { transform: translateX(3px); }
+}
+@keyframes cta-sweep { to { transform: translateX(110%); } }
+
+.card-link:focus-within,
+.card-link:active { border-color: var(--accent); }
+.card-link:focus-within h4 a,
+.card-link:active h4 a { color: var(--accent); }
+.card-link:focus-within .card-cta,
+.card-link:active .card-cta { background: var(--accent); color: var(--accent-contrast); }
+.card-link:focus-within .card-cta::after { animation: cta-sweep 0.7s ease-out; }
+.card-link:focus-within .card-arrow { animation: none; transform: translateX(4px); }
+@media (hover: hover) {
+  .card-link:hover {
+    border-color: var(--accent);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 18px -8px color-mix(in srgb, var(--accent) 45%, transparent);
+  }
+  .card-link:hover h4 a { color: var(--accent); }
+  .card-link:hover .card-cta {
+    background: var(--accent);
+    color: var(--accent-contrast);
+    box-shadow: 0 4px 14px -6px color-mix(in srgb, var(--accent) 70%, transparent);
+  }
+  .card-link:hover .card-cta::after { animation: cta-sweep 0.7s ease-out; }
+  .card-link:hover .card-arrow { animation: none; transform: translateX(4px); }
+}
+.section-lead { margin: 0.35rem 0 0; max-width: 46rem; color: var(--muted); }
+.card .eyebrow { margin-bottom: 0.4rem; font-size: 0.75rem; }
+
+/* Featured projects first in wide cards, then the rest in a denser grid. */
 .project-group + .project-group { margin-top: 2.5rem; }
 .project-group-title { margin: 2rem 0 0; font-size: 1.15rem; }
-.project-group-title .count {
-  display: inline-block;
-  margin-left: 0.5rem;
-  padding: 0.05rem 0.55rem;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  color: var(--muted);
-  font-size: 0.8rem;
-  font-weight: 400;
-  vertical-align: middle;
-}
 .project-group .cards { margin-top: 1rem; }
+.cards-featured { grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); }
+.cards-featured h4 { font-size: 1.25rem; }
 
 .tags { display: flex; flex-wrap: wrap; gap: 0.4rem; list-style: none; margin: 0; padding: 0; }
 .tags li {
@@ -243,7 +315,10 @@ a:hover { text-decoration-thickness: 2px; }
   border: 1px solid var(--border);
   border-radius: var(--radius);
   background-color: var(--surface);
+  /* Flow diagrams are wider than comfortable text, so they may use the full column. */
+  width: min(var(--width), 100vw - 2.5rem);
 }
+.prose pre code { font-size: 0.8em; }
 .prose table { width: 100%; margin: 0.5rem 0 1.5rem; border-collapse: collapse; font-size: 0.97rem; }
 .prose th, .prose td { padding: 0.5rem 0.6rem; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
 .prose thead th {
@@ -251,6 +326,37 @@ a:hover { text-decoration-thickness: 2px; }
   background: color-mix(in srgb, var(--text) 4%, transparent);
   font-size: 0.9rem;
 }
+
+/* The one-minute version of a project, for readers who will not scroll further. */
+.glance {
+  margin-bottom: 2.5rem;
+  padding: 1.3rem 1.4rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.glance h2 { margin-bottom: 0.8rem; font-size: 1.15rem; }
+.glance dl { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.4rem; margin: 0; }
+.glance dt { margin-bottom: 0.2rem; font-size: 0.9rem; font-weight: 650; }
+.glance dd { margin: 0; color: var(--muted); font-size: 0.97rem; line-height: 1.55; }
+.glance-links { display: flex; flex-wrap: wrap; gap: 0.4rem 1.5rem; margin: 1.1rem 0 0; font-weight: 600; }
+
+/* The end of a case study leads somewhere instead of stopping. */
+.project-end { margin-top: 3rem; padding-top: 2rem; border-top: 1px solid var(--border); }
+.project-end p { display: flex; flex-wrap: wrap; gap: 0.4rem 1.5rem; margin: 1.1rem 0 0; }
+.next-project {
+  display: block;
+  padding: 1.1rem 1.4rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  text-decoration: none;
+  transition: border-color 0.15s;
+}
+.next-project:hover { border-color: var(--accent); }
+.next-project .eyebrow { display: block; margin-bottom: 0.2rem; }
+.next-project strong { font-size: 1.15rem; }
 
 /* Where the dashboard or demo ends and the written case study begins. */
 .part-divider {
@@ -289,6 +395,14 @@ a:hover { text-decoration-thickness: 2px; }
 
 /* ---------- Dashboard ---------- */
 .container-wide { width: min(100% - 2.5rem, 1200px); margin-inline: auto; }
+
+/* The intro text of a dashboard or explainer starts on the same left edge as the
+   page title and the case study (the --width column). Only the charts and
+   interactive widgets use the extra width of .container-wide. */
+.container-wide :is(.explainer-title, .explainer-lead, .model-note, .dash-notice, .dash-head, .dash-message) {
+  margin-left: max(0px, (100% - var(--width)) / 2);
+}
+.container-wide .dash-notice { max-width: var(--width); }
 
 /* Chart colours: validated categorical slots 1-3 (channels) and a one-hue ordinal
    ramp (penetration status), stepped separately for each mode. */
@@ -429,7 +543,7 @@ a:hover { text-decoration-thickness: 2px; }
   background: var(--surface);
 }
 .chart-card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; }
-.chart-card h4 { margin: 0; font-size: 1rem; }
+.chart-card h3 { margin: 0; font-size: 1rem; }
 .chart-sub { margin: 0.15rem 0 0; color: var(--muted); font-size: 0.85rem; line-height: 1.4; }
 .table-toggle, .show-all {
   flex: none;
@@ -556,11 +670,17 @@ a:hover { text-decoration-thickness: 2px; }
   .nav-links li:first-child a { padding-left: 0; }
   .nav-links li:last-child a { padding-right: 0; }
   .skills > div { grid-template-columns: 1fr; gap: 0.4rem; }
+  .glance dl { grid-template-columns: 1fr; gap: 0.9rem; }
+  /* The Skills section lists the same tools; on a phone the repeat only adds scrolling. */
+  #about .card .tags { display: none; }
+  #about .card p { margin: 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .card-link { transition: none; }
+  .card-link, .card-link h4 a, .card-cta { transition: none; }
+  .card-link:hover { transform: none; }
+  .card-arrow, .card-cta::after { animation: none !important; }
 }
 
 /* ---------- Explainers (architecture diagrams with scenarios) ---------- */
@@ -684,7 +804,7 @@ a:hover { text-decoration-thickness: 2px; }
 }
 .examples button { font-family: var(--font-mono); font-size: 0.82rem; }
 .scopes button[aria-pressed="true"] { border-color: var(--accent); background: var(--accent); color: var(--accent-contrast); }
-.scopes .count { opacity: 0.75; font-variant-numeric: tabular-nums; }
+.scopes .count { font-variant-numeric: tabular-nums; }
 .search-controls { gap: 1.25rem; font-size: 0.9rem; color: var(--muted); }
 .search-controls select { margin-left: 0.4rem; padding: 0.3rem 0.5rem; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); color: var(--text); font: inherit; }
 .switch { display: inline-flex; align-items: center; gap: 0.4rem; cursor: pointer; }
@@ -716,7 +836,7 @@ a:hover { text-decoration-thickness: 2px; }
 .hit .hit-meta, .hit .hit-caption { font-size: 0.85rem; color: var(--muted); margin-top: 0.2rem; }
 .hit .hit-caption { color: var(--text); }
 .hit .hit-stats { font-size: 0.8rem; color: var(--muted); margin-top: 0.45rem; }
-.hit mark { background: color-mix(in srgb, var(--accent) 22%, transparent); color: inherit; border-radius: 3px; padding: 0 1px; }
+.hit mark { background: color-mix(in srgb, var(--accent) 22%, transparent); color: var(--text); border-radius: 3px; padding: 0 1px; }
 .no-hits { grid-column: 1 / -1; }
 
 .dsl { position: sticky; top: 5rem; }
@@ -860,7 +980,7 @@ a:hover { text-decoration-thickness: 2px; }
 .ent[data-label="QTY"], .ent-swatch[data-label="QTY"] { --ent: var(--ent-qty); }
 .ent[data-label="VARIANT"], .ent-swatch[data-label="VARIANT"] { --ent: var(--ent-variant); }
 .ent[data-label="TIME"], .ent-swatch[data-label="TIME"] { --ent: var(--ent-time); }
-.ent-tag { margin-left: 0.25rem; color: var(--ent); font-family: var(--font-mono); font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; }
+.ent-tag { margin-left: 0.25rem; color: color-mix(in srgb, var(--ent) 45%, var(--text)); font-family: var(--font-mono); font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; }
 .ent-swatch { --ent: var(--ent-product); display: inline-block; width: 0.7rem; height: 0.7rem; margin-right: 0.4rem; border-radius: 2px; background: var(--ent); }
 
 .intent-chip {
@@ -1003,4 +1123,115 @@ a:hover { text-decoration-thickness: 2px; }
   .confusion-table .label-short { display: inline; }
   .confusion-table th { padding: 0.25rem 0.3rem; font-size: 0.7rem; }
   .test-item .item-tags { grid-column: 2; justify-content: flex-start; }
+}
+
+/* ---------- Motion ----------
+   Small, calm movements that make the page feel alive without getting in the way.
+   All of it switches off for visitors who ask their system to reduce motion. */
+
+/* Hero: the intro rises in line by line, over a soft glow that drifts slowly. */
+.hero { position: relative; isolation: isolate; }
+.hero::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: 8%;
+  right: 0;
+  width: min(30rem, 75%);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 35% 40%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 62%),
+    radial-gradient(circle at 70% 65%, color-mix(in srgb, #6d7cff 16%, transparent), transparent 58%);
+  filter: blur(30px);
+  pointer-events: none;
+  animation: glow-drift 16s ease-in-out infinite alternate;
+}
+@keyframes glow-drift {
+  from { transform: translate(0, 0) scale(1); }
+  to { transform: translate(-3rem, 2rem) scale(1.12); }
+}
+.hero > *,
+.project-header > *,
+.project .back { animation: rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.hero > :nth-child(2), .project-header > :nth-child(2) { animation-delay: 0.08s; }
+.hero > :nth-child(3), .project-header > :nth-child(3) { animation-delay: 0.16s; }
+.hero > :nth-child(4), .project-header > :nth-child(4) { animation-delay: 0.24s; }
+.project-header > :nth-child(5) { animation-delay: 0.32s; }
+@keyframes rise {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Scroll reveal: main.js adds .reveal only to blocks below the fold. */
+.reveal {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 0.6s ease, transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+.reveal.is-revealed { opacity: 1; transform: none; }
+
+/* Section titles get a short accent bar that draws in with the title. */
+.section > h2::after {
+  content: "";
+  display: block;
+  width: 2.5rem;
+  height: 3px;
+  margin-top: 0.45rem;
+  border-radius: 3px;
+  background: var(--accent);
+  transform-origin: left;
+  transition: transform 0.6s 0.25s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.section > h2.reveal::after { transform: scaleX(0); }
+.section > h2.reveal.is-revealed::after { transform: scaleX(1); }
+
+/* The current job's dot sends out a slow pulse. */
+.timeline-item.is-current::after {
+  content: "";
+  position: absolute;
+  left: -7px;
+  top: 0.4rem;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--accent);
+  animation: pulse 2.4s ease-out infinite;
+}
+@keyframes pulse {
+  from { opacity: 0.55; transform: scale(1); }
+  to { opacity: 0; transform: scale(2.8); }
+}
+
+/* Header: a shadow once content scrolls under it; menu links underline on hover and
+   mark the section being read. */
+.site-header { transition: box-shadow 0.2s; }
+.site-header.is-scrolled { box-shadow: 0 6px 20px -14px rgb(0 0 0 / 0.55); }
+.nav-links a {
+  background: linear-gradient(var(--accent), var(--accent)) left bottom / 0 2px no-repeat;
+  transition: color 0.15s, background-size 0.25s ease;
+}
+.nav-links a:hover,
+.nav-links a.is-active { background-size: 100% 2px; }
+.nav-links a.is-active { color: var(--text); }
+
+/* Buttons lift slightly; the theme icon turns. */
+.button { transition: transform 0.15s, box-shadow 0.15s, filter 0.15s, background-color 0.15s; }
+.button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px -8px color-mix(in srgb, var(--accent) 70%, transparent);
+}
+.button-ghost:hover { background: color-mix(in srgb, var(--accent) 10%, transparent); }
+.theme-toggle svg { transition: transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.theme-toggle:hover svg { transform: rotate(180deg); }
+
+@media (prefers-reduced-motion: reduce) {
+  .hero::before,
+  .hero > *,
+  .project-header > *,
+  .project .back,
+  .timeline-item.is-current::after { animation: none; }
+  .section > h2::after, .site-header, .nav-links a, .button, .theme-toggle svg { transition: none; }
+  .button:hover, .theme-toggle:hover svg { transform: none; }
 }

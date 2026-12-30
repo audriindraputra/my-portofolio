@@ -4,6 +4,12 @@ summary: A Google Sheets button, an Apps Script call and an Airflow DAG that let
 stack: [Google Sheets, Apps Script, Airflow, Airflow REST API, Python, PostgreSQL]
 date: 2026-11-22
 explainer: sheet-automation
+card_summary: "A button in Google Sheets that lets the operations team publish vouchers and promos themselves."
+card_stack: [Google Sheets, Apps Script, Airflow, Python]
+glance:
+  problem: "Every new voucher, promo or event had to wait for a developer to put it in the app's database."
+  my_part: "Built the sheet button, the script behind it and the Airflow workflow."
+  solution: "The team fills in a row and presses a button; Airflow validates it, publishes it and writes the result back."
 
 ## The problem
 
